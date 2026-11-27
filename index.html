@@ -110,6 +110,10 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 .addbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#d9efe8;margin:0 0 10px}
 .addbtn.ghost:hover{background:rgba(255,255,255,.08)}
 .ver{margin:0 0 6px;font-size:11.5px;color:rgba(217,239,232,.55)}
+aside{scrollbar-width:none;-ms-overflow-style:none}
+aside::-webkit-scrollbar{display:none}
+html{scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -149,10 +153,10 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <li><a href="#hakkinda" data-view="hakkinda"><span><span class="bar" style="background:#6E7F78"></span>Nasıl çalışır</span></a></li>
 </ul>
 </nav>
-<button type="button" id="install" class="addbtn" hidden>📲 Uygulamayı indir</button>
-<p id="iosHint" class="ver" hidden>iPhone: Safari'de Paylaş → Ana Ekrana Ekle</p>
+<button type="button" id="install" class="addbtn">📲 Uygulamayı indir</button>
+<p id="iosHint" class="ver" hidden></p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.9 · 27 Kasım 2026</p>
+<p class="ver">v1.10 · 27 Kasım 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -254,13 +258,15 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   function fillReg(){reg.innerHTML='<option value="">Defter türü seç…</option>'+cat.regions.filter(function(x){return !x.roles||x.roles.indexOf(ROLE)>=0}).map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('')}
   roleEl.addEventListener('change',function(){ROLE=roleEl.value;set('dr.role',ROLE);fillReg();render()});
   function viewRole(){var t=getTags();if(ACTIVE!==null&&t[ACTIVE])return t[ACTIVE].k||'esnaf';var ks=t.map(function(x){return x.k||'esnaf'}).filter(function(v,i,a){return a.indexOf(v)===i});return ks.length===1?ks[0]:ROLE}
-  (function(){var ib=document.getElementById('install'),ih=document.getElementById('iosHint'),dp=null,sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  (function(){var ib=document.getElementById('install'),ih=document.getElementById('iosHint'),dp=null,ua=navigator.userAgent,sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
-    if(sa)return;
-    if(/iphone|ipad|ipod/i.test(navigator.userAgent)){ib.hidden=false;ib.addEventListener('click',function(){ih.hidden=!ih.hidden});return}
-    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false});
-    ib.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
-    window.addEventListener('appinstalled',function(){ib.hidden=true});})();
+    if(sa){ib.hidden=true;return}
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e});
+    window.addEventListener('appinstalled',function(){ib.hidden=true;ih.hidden=true});
+    ib.addEventListener('click',function(){
+      if(dp){dp.prompt();dp.userChoice.then(function(){dp=null});return}
+      var m=/iphone|ipad|ipod/i.test(ua)?'iPhone/iPad: Safari\'de alttaki Paylaş düğmesi → "Ana Ekrana Ekle".':/android/i.test(ua)?'Android: Chrome\'da sağ üstteki ⋮ menü → "Uygulamayı yükle" ya da "Ana ekrana ekle".':/edg\//i.test(ua)?'Edge: adres çubuğundaki ⋯ menü → Uygulamalar → "Bu siteyi uygulama olarak yükle".':/chrome/i.test(ua)?'Chrome: adres çubuğunun sağındaki yükle simgesi ya da ⋮ menü → "Kaydet ve paylaş" → "Uygulamayı yükle".':/safari/i.test(ua)?'Mac Safari: Dosya menüsü → "Dock\'a Ekle".':'Bu tarayıcı uygulama yüklemeyi desteklemiyor; Chrome ya da Safari ile aç.';
+      ih.textContent=m;ih.hidden=!ih.hidden});})();
   function load(){
     var t=getTags();bulletin=null;counts();
     if(!t.length){render();return}
