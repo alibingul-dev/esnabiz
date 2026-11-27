@@ -3,32 +3,54 @@
   {
    "code": "ISL",
    "name": "İşletme defteri",
-   "active": true
+   "active": true,
+   "roles": [
+    "esnaf",
+    "musavir"
+   ]
   },
   {
    "code": "BIL",
    "name": "Bilanço",
-   "active": true
+   "active": true,
+   "roles": [
+    "esnaf",
+    "musavir"
+   ]
   },
   {
    "code": "BRS",
    "name": "Borsa şirketi (SPK/KAP)",
-   "active": true
+   "active": true,
+   "roles": [
+    "musavir"
+   ]
   },
   {
    "code": "BST",
    "name": "Basit usul",
-   "active": true
+   "active": true,
+   "roles": [
+    "esnaf",
+    "musavir"
+   ]
   },
   {
    "code": "SMM",
    "name": "Serbest meslek",
-   "active": true
+   "active": true,
+   "roles": [
+    "esnaf",
+    "musavir"
+   ]
   },
   {
    "code": "BLM",
    "name": "Bilmiyorum",
-   "active": true
+   "active": true,
+   "roles": [
+    "esnaf"
+   ]
   }
  ],
  "sectors": [

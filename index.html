@@ -123,7 +123,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <div class="app">
 <aside id="side">
 <a class="brand" href="#bugun"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#0E6B5C"/><g fill="none" stroke="#fff" stroke-width="28"><circle cx="256" cy="256" r="170"/><circle cx="256" cy="256" r="70"/><path d="M256 256 L370 160"/></g></svg><span><b>Esnabız</b><small>Haberin ola.</small></span></a>
-<div class="segbox"><label for="reg">Defter türü</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select><button type="button" id="addseg" class="addbtn">+ Ekle</button><div id="tags" class="tags"></div></div>
+<div class="segbox"><label for="role">Kullanıcı</label><select id="role"><option value="esnaf">Esnaf</option><option value="musavir">Mali müşavir</option></select><label for="reg">Defter türü</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select><button type="button" id="addseg" class="addbtn">+ Ekle</button><div id="tags" class="tags"></div></div>
 <nav aria-label="Ana menü">
 <h3>Bülten</h3>
 <ul>
@@ -147,7 +147,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 </ul>
 </nav>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.5 · 27 Kasım 2026</p>
+<p class="ver">v1.6 · 27 Kasım 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -174,10 +174,11 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     var dl=daysLeft(it.deadline),tag=LABEL[it.level]||'';
     if(dl!==null)tag+=dl>=0?' · kalan '+dl+' gün':' · süre doldu';
     var h='<article class="card lv lv-'+esc(it.level)+(done[it.id]?' done':'')+'"><div class="tag"><span class="dot" aria-hidden="true"></span><span>'+esc(tag)+'</span></div><h2>'+esc(it.title)+'</h2><p>'+esc(it.body)+'</p>';
-    if(it.action)h+='<div class="todo"><strong>Yapılacak:</strong> '+esc(it.action)+'</div>';
+    var M=ROLE==='musavir',act=M&&it.action_m?it.action_m:it.action,shr=M&&it.share_m?it.share_m:it.share;
+    if(act)h+='<div class="todo"><strong>Yapılacak:</strong> '+esc(act)+'</div>';
     var b='';
-    if(it.share)b+='<a class="btn primary" href="https://wa.me/?text='+encodeURIComponent(it.share)+'" target="_blank" rel="noopener">WhatsApp\'ta müşavire ilet</a>';
-    if(it.action)b+='<button class="btn ghost" type="button" data-done="'+esc(it.id)+'">'+(done[it.id]?'Geri al':'Tamamlandı')+'</button>';
+    if(shr)b+='<a class="btn primary" href="https://wa.me/?text='+encodeURIComponent(shr)+'" target="_blank" rel="noopener">'+(M?'WhatsApp\'ta müşteriye ilet':'WhatsApp\'ta müşavire ilet')+'</a>';
+    if(act)b+='<button class="btn ghost" type="button" data-done="'+esc(it.id)+'">'+(done[it.id]?'Geri al':'Tamamlandı')+'</button>';
     if(b)h+='<div class="btns">'+b+'</div>';
     if(it.source)h+='<p class="src">Kaynak: <a href="'+esc(it.source)+'" target="_blank" rel="noopener">'+esc(new URL(it.source).hostname.replace('www.',''))+'</a></p>';
     return h+'</article>';
@@ -236,8 +237,11 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce defter türü ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
     var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s}))t.push({r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
   tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);drawTags();load()});
-  document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),tags:getTags(),done:get(KEY_DONE,{})};
+  document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),role:ROLE,tags:getTags(),done:get(KEY_DONE,{})};
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='esnabiz-ayarlar-'+d.saved.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();});
+  var ROLE=get('dr.role','esnaf'),roleEl=document.getElementById('role');roleEl.value=ROLE;
+  function fillReg(){reg.innerHTML='<option value="">Defter türü seç…</option>'+cat.regions.filter(function(x){return !x.roles||x.roles.indexOf(ROLE)>=0}).map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('')}
+  roleEl.addEventListener('change',function(){ROLE=roleEl.value;set('dr.role',ROLE);fillReg();render()});
   function load(){
     var t=getTags();bulletin=null;counts();
     if(!t.length){render();return}
@@ -252,7 +256,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   }
   j('data/segments.json').then(function(c){
     cat=c;
-    reg.innerHTML='<option value="">Defter türü seç…</option>'+c.regions.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('');
+    fillReg();
     sec.innerHTML='<option value="">İş seç…</option>'+c.sectors.map(function(x){return '<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>'}).join('');
     var r=get('dr.region',null),s=get('dr.sector',null);
     if(!getTags().length&&r&&s&&c.regions.some(function(x){return x.code===r&&x.active}))set('dr.tags',[{r:r,s:s}]);

@@ -11,7 +11,9 @@
    "body": "Elektronik tebligata katılması zorunlu olup henüz başvurmayan mükellefler 30 Kasım 2026'ya kadar kayıt olmalı. Uymayana Vergi Usul Kanunu cezaları uygulanabilir.",
    "action": "Mali müşavirine \"e-Tebligat kaydımız var mı?\" diye sor.",
    "share": "Merhaba, e-Tebligat kaydımız var mı? Son tarih 30 Kasım 2026. (Esnabız)",
-   "source": "https://24saatgazetesi.com/vergi-mukelleflerine-e-tebligat-uyarisi-basvuru-suresi-ve-muafiyetler-aciklandi"
+   "source": "https://24saatgazetesi.com/vergi-mukelleflerine-e-tebligat-uyarisi-basvuru-suresi-ve-muafiyetler-aciklandi",
+   "action_m": "Müşteri listende e-Tebligat kaydı eksik olanları 30 Kasım'dan önce tamamla.",
+   "share_m": "Merhaba, e-Tebligat kaydınız için son tarih 30 Kasım 2026. Kaydınızı birlikte tamamlayalım; uygun olduğunuz saati iletir misiniz? (Esnabız)"
   },
   {
    "id": "emlak-ctv-2026-11-30",
@@ -21,7 +23,9 @@
    "body": "2026 Emlak Vergisi ve Çevre Temizlik Vergisi 2. taksitlerinin son günü 30 Kasım 2026.",
    "action": "Dükkân ya da atölye senin adınaysa 2. taksiti belediyeye öde.",
    "share": "Merhaba, emlak ve çevre temizlik vergisi 2. taksitimizi ödedik mi? Son gün 30 Kasım 2026. (Esnabız)",
-   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+   "source": "https://www.muhasebetr.com/vergi-takvimi/",
+   "action_m": "İşyeri sahibi müşterilerine 2. taksit hatırlatmasını gönder.",
+   "share_m": "Merhaba, Emlak ve Çevre Temizlik Vergisi 2. taksitinin son günü 30 Kasım 2026; işyeriniz sizin adınızaysa belediyeye ödemeyi unutmayın. (Esnabız)"
   },
   {
    "id": "kosgeb-2026-11",
@@ -31,7 +35,9 @@
    "body": "Kapasite Geliştirme Destek Programı 2026 3. dönemi 15 Eylül 2026'da kapandı. Yeni dönem açılınca burada ilk sen göreceksin.",
    "action": null,
    "share": null,
-   "source": "https://www.alomaliye.com/2026/08/24/kobi-kapasite-destegi-basvurulari-basladi/amp/"
+   "source": "https://www.alomaliye.com/2026/08/24/kobi-kapasite-destegi-basvurulari-basladi/amp/",
+   "action_m": "Destek arayan müşterilerine şu an açık çağrı olmadığını bildir, yeni çağrıyı takip et.",
+   "share_m": "Merhaba, KOSGEB'de şu an açık başvuru çağrısı yok; yeni çağrı açıldığında size haber vereceğim. (Esnabız)"
   }
  ]
 }

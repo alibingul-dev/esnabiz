@@ -11,7 +11,9 @@
    "body": "Ekim 2026 KDV beyanı ve ödemesinin son günü 30 Kasım 2026.",
    "action": "Ekim faturalarının mali müşavirinde olduğunu teyit et.",
    "share": "Merhaba, Ekim KDV beyanımız tamam mı? Son gün 30 Kasım 2026. (Esnabız)",
-   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+   "source": "https://www.muhasebetr.com/vergi-takvimi/",
+   "action_m": "Ekim faturaları eksik müşterilerden belgeleri bugün iste.",
+   "share_m": "Merhaba, Ekim KDV beyanı için son gün 30 Kasım 2026. Eksik Ekim faturalarınızı bugün iletir misiniz? (Esnabız)"
   },
   {
    "id": "muhtasar-kdv-2026-12-28",
@@ -21,7 +23,9 @@
    "body": "Kasım 2026 KDV beyanı ve ödemesi ile çalışan maaşlarına ait muhtasar ve prim hizmet beyannamesinin son günü 28 Aralık 2026.",
    "action": "Kasım bordrolarını ve faturalarını ay sonuna kadar mali müşavirine ilet.",
    "share": "Merhaba, Kasım KDV ve muhtasar-prim hizmet beyannamesi için belgeleri ne zamana kadar göndermeliyim? Son gün 28 Aralık 2026. (Esnabız)",
-   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+   "source": "https://www.muhasebetr.com/vergi-takvimi/",
+   "action_m": "İşveren müşterilerden Kasım bordrolarını ve faturaları ay sonuna kadar topla.",
+   "share_m": "Merhaba, Kasım KDV ve muhtasar-prim hizmet beyannamesi için son gün 28 Aralık 2026. Kasım bordro ve faturalarınızı ay sonuna kadar iletir misiniz? (Esnabız)"
   },
   {
    "id": "defter-tasdik-2027",
@@ -31,7 +35,9 @@
    "body": "2027'de kullanılacak yasal defterlerin (e-defter dışındakiler) notere açılış tasdiki için son gün 31 Aralık 2026.",
    "action": "Mali müşavirine \"2027 defter tasdikimiz yapılacak mı?\" diye sor.",
    "share": "Merhaba, 2027 yasal defterlerimizin açılış tasdiki yapılacak mı? Son gün 31 Aralık 2026. (Esnabız)",
-   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+   "source": "https://www.muhasebetr.com/vergi-takvimi/",
+   "action_m": "Defter tasdiki gereken müşterilerin listesini çıkar, noter randevusunu planla.",
+   "share_m": "Merhaba, 2027 yasal defterlerinizin açılış tasdiki için son gün 31 Aralık 2026; noter işlemini planlayalım. (Esnabız)"
   }
  ]
 }
