@@ -152,7 +152,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <button type="button" id="install" class="addbtn" hidden>📲 Uygulamayı indir</button>
 <p id="iosHint" class="ver" hidden>iPhone: Safari'de Paylaş → Ana Ekrana Ekle</p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.8 · 27 Kasım 2026</p>
+<p class="ver">v1.9 · 27 Kasım 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -179,7 +179,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     var dl=daysLeft(it.deadline),tag=LABEL[it.level]||'';
     if(dl!==null)tag+=dl>=0?' · kalan '+dl+' gün':' · süre doldu';
     var h='<article class="card lv lv-'+esc(it.level)+(done[it.id]?' done':'')+'"><div class="tag"><span class="dot" aria-hidden="true"></span><span>'+esc(tag)+'</span></div><h2>'+esc(it.title)+'</h2><p>'+esc(it.body)+'</p>';
-    var M=ROLE==='musavir',act=M&&it.action_m?it.action_m:it.action,shr=M&&it.share_m?it.share_m:it.share;
+    var M=viewRole()==='musavir',act=M&&it.action_m?it.action_m:it.action,shr=M&&it.share_m?it.share_m:it.share;
     if(act)h+='<div class="todo"><strong>Yapılacak:</strong> '+esc(act)+'</div>';
     var b='';
     if(shr)b+='<a class="btn primary" href="https://wa.me/?text='+encodeURIComponent(shr)+'" target="_blank" rel="noopener">'+(M?'WhatsApp\'ta müşteriye ilet':'WhatsApp\'ta müşavire ilet')+'</a>';
@@ -238,21 +238,22 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   function nameOf(list,code){var f=list.filter(function(x){return x.code===code})[0];return f?f.name:code}
   var tagsEl=document.getElementById('tags'),addBtn=document.getElementById('addseg');
   function getTags(){return get('dr.tags',[])}
-  function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag'+(ACTIVE===i?' on':'')+'" data-tag="'+i+'" role="button" tabindex="0" title="Yalnız bu etiketi göster">'+esc(nameOf(cat.regions,x.r).replace('İstanbul / ',''))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
+  function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag'+(ACTIVE===i?' on':'')+'" data-tag="'+i+'" role="button" tabindex="0" title="Yalnız bu etiketi göster">'+(x.k==='musavir'?'Müşavir':'Esnaf')+' · '+esc(nameOf(cat.regions,x.r))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
   addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce defter türü ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
-    var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s}))t.push({r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
+    var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s&&(x.k||'esnaf')===ROLE}))t.push({k:ROLE,r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
   tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(b){var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);ACTIVE=null;drawTags();load();return}
     var g=e.target.closest('[data-tag]');if(!g)return;var k=+g.getAttribute('data-tag');ACTIVE=ACTIVE===k?null:k;drawTags();applyTag();counts();render()});
   var ACTIVE=null,FULL=null;
   function applyTag(){if(!FULL)return;var t=getTags();
     if(ACTIVE===null||!t[ACTIVE]){bulletin.items=FULL.items;bulletin.sector=FULL.sector;bulletin.area=FULL.area;return}
     var x=t[ACTIVE],ok=FULL.src;bulletin.items=FULL.items.filter(function(i){var s=ok[i.id]||[];return s.indexOf('GENEL')>=0||s.indexOf('d:'+x.r)>=0||s.indexOf('s:'+x.s)>=0});
-    bulletin.sector=nameOf(cat.sectors,x.s);bulletin.area=nameOf(cat.regions,x.r)}
+    bulletin.sector=(x.k==='musavir'?'Müşavir':'Esnaf')+' · '+nameOf(cat.sectors,x.s);bulletin.area=nameOf(cat.regions,x.r)}
   document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),role:ROLE,tags:getTags(),done:get(KEY_DONE,{})};
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='esnabiz-ayarlar-'+d.saved.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();});
   var ROLE=get('dr.role','esnaf'),roleEl=document.getElementById('role');roleEl.value=ROLE;
   function fillReg(){reg.innerHTML='<option value="">Defter türü seç…</option>'+cat.regions.filter(function(x){return !x.roles||x.roles.indexOf(ROLE)>=0}).map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('')}
   roleEl.addEventListener('change',function(){ROLE=roleEl.value;set('dr.role',ROLE);fillReg();render()});
+  function viewRole(){var t=getTags();if(ACTIVE!==null&&t[ACTIVE])return t[ACTIVE].k||'esnaf';var ks=t.map(function(x){return x.k||'esnaf'}).filter(function(v,i,a){return a.indexOf(v)===i});return ks.length===1?ks[0]:ROLE}
   (function(){var ib=document.getElementById('install'),ih=document.getElementById('iosHint'),dp=null,sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
     if(sa)return;
@@ -279,6 +280,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     var r=get('dr.region',null),s=get('dr.sector',null);
     if(!getTags().length&&r&&s&&c.regions.some(function(x){return x.code===r&&x.active}))set('dr.tags',[{r:r,s:s}]);
     set('dr.tags',getTags().filter(function(x){return c.regions.some(function(y){return y.code===x.r&&y.active})&&c.sectors.some(function(y){return y.code===x.s})}));
+    set('dr.tags',getTags().map(function(x){if(!x.k)x.k=x.r==='BRS'?'musavir':ROLE;return x}));
     drawTags();load();
   }).catch(function(){main.innerHTML='<div class="empty">Uygulama şu an yüklenemedi.</div>'});
 })();
