@@ -11,6 +11,11 @@
    "active": true
   },
   {
+   "code": "BRS",
+   "name": "Borsa şirketi (SPK/KAP)",
+   "active": true
+  },
+  {
    "code": "BST",
    "name": "Basit usul",
    "active": true
