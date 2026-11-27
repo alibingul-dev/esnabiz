@@ -1,0 +1,17 @@
+{
+ "code": "BLM",
+ "date": "2026-11-27",
+ "date_label": "27 Kasım 2026",
+ "items": [
+  {
+   "id": "defter-turu-ogren",
+   "level": "onemli",
+   "deadline": null,
+   "title": "Defter türünü öğren, bültenin keskinleşsin",
+   "body": "KDV, defter tasdiki ve e-defter gibi yükümlülükler defter türüne göre değişir. Şu an yalnız herkesi ilgilendiren maddeleri görüyorsun.",
+   "action": "Mali müşavirine \"İşletme defteri mi, bilanço mu, basit usul mü?\" diye sor, sonra etiketini güncelle.",
+   "share": "Merhaba, bizim defter türümüz nedir: işletme defteri mi, bilanço mu, basit usul mü? (Esnabız)",
+   "source": null
+  }
+ ]
+}

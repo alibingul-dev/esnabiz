@@ -1,0 +1,37 @@
+{
+ "code": "SMM",
+ "date": "2026-11-27",
+ "date_label": "27 Kasım 2026",
+ "items": [
+  {
+   "id": "kdv-2026-11-30",
+   "level": "acil",
+   "deadline": "2026-11-30",
+   "title": "30 Kasım: Ekim KDV beyanı ve ödemesi",
+   "body": "Ekim 2026 KDV beyanı ve ödemesinin son günü 30 Kasım 2026.",
+   "action": "Ekim faturalarının mali müşavirinde olduğunu teyit et.",
+   "share": "Merhaba, Ekim KDV beyanımız tamam mı? Son gün 30 Kasım 2026. (Esnabız)",
+   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+  },
+  {
+   "id": "muhtasar-kdv-2026-12-28",
+   "level": "onemli",
+   "deadline": "2026-12-28",
+   "title": "28 Aralık: Kasım KDV ve muhtasar-prim hizmet beyannamesi",
+   "body": "Kasım 2026 KDV beyanı ve ödemesi ile çalışan maaşlarına ait muhtasar ve prim hizmet beyannamesinin son günü 28 Aralık 2026.",
+   "action": "Kasım bordrolarını ve faturalarını ay sonuna kadar mali müşavirine ilet.",
+   "share": "Merhaba, Kasım KDV ve muhtasar-prim hizmet beyannamesi için belgeleri ne zamana kadar göndermeliyim? Son gün 28 Aralık 2026. (Esnabız)",
+   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+  },
+  {
+   "id": "defter-tasdik-2027",
+   "level": "onemli",
+   "deadline": "2026-12-31",
+   "title": "31 Aralık: 2027 defterlerinin açılış tasdiki",
+   "body": "2027'de kullanılacak yasal defterlerin (e-defter dışındakiler) notere açılış tasdiki için son gün 31 Aralık 2026.",
+   "action": "Mali müşavirine \"2027 defter tasdikimiz yapılacak mı?\" diye sor.",
+   "share": "Merhaba, 2027 yasal defterlerimizin açılış tasdiki yapılacak mı? Son gün 31 Aralık 2026. (Esnabız)",
+   "source": "https://www.muhasebetr.com/vergi-takvimi/"
+  }
+ ]
+}

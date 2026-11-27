@@ -1,24 +1,29 @@
 {
  "regions": [
   {
-   "code": "KGT",
-   "name": "İstanbul / Kağıthane",
+   "code": "ISL",
+   "name": "İşletme defteri",
    "active": true
   },
   {
-   "code": "SSL",
-   "name": "İstanbul / Şişli",
-   "active": false
+   "code": "BIL",
+   "name": "Bilanço",
+   "active": true
   },
   {
-   "code": "BSK",
-   "name": "İstanbul / Beşiktaş",
-   "active": false
+   "code": "BST",
+   "name": "Basit usul",
+   "active": true
   },
   {
-   "code": "EYP",
-   "name": "İstanbul / Eyüpsultan",
-   "active": false
+   "code": "SMM",
+   "name": "Serbest meslek",
+   "active": true
+  },
+  {
+   "code": "BLM",
+   "name": "Bilmiyorum",
+   "active": true
   }
  ],
  "sectors": [

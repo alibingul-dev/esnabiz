@@ -122,7 +122,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <div class="app">
 <aside id="side">
 <a class="brand" href="#bugun"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#0E6B5C"/><g fill="none" stroke="#fff" stroke-width="28"><circle cx="256" cy="256" r="170"/><circle cx="256" cy="256" r="70"/><path d="M256 256 L370 160"/></g></svg><span><b>Esnabız</b><small>Haberin ola.</small></span></a>
-<div class="segbox"><label for="reg">Bölge</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select><button type="button" id="addseg" class="addbtn">+ Ekle</button><div id="tags" class="tags"></div></div>
+<div class="segbox"><label for="reg">Defter türü</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select><button type="button" id="addseg" class="addbtn">+ Ekle</button><div id="tags" class="tags"></div></div>
 <nav aria-label="Ana menü">
 <h3>Bülten</h3>
 <ul>
@@ -195,7 +195,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     var view=(location.hash||'#bugun').slice(1);
     document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     side.classList.remove('open');scrim.classList.remove('open');
-    if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin sektörüne ve bölgene uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin sektör ve bölge ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
+    if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin işine ve defter türüne uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin sektör ve bölge ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
     if(view==='rakamlar'){if(!REF.p){main.innerHTML=head('Rakamlar','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
       var p=REF.p,t=REF.t,today=new Date().toISOString().slice(0,10);
       var g=p.gv_dilimleri.rows.map(function(r){return '<tr><td>'+tl(r[0])+(r[1]==null?' üstü':' – '+tl(r[1]))+'</td><td>'+tl(r[2])+'</td><td>%'+r[3]+'</td></tr>'}).join('');
@@ -210,7 +210,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
       main.innerHTML=head('Olasılıklar','Yaklaşan olası değişiklikler · güncelleme '+fmtDate(REF.o.updated))+REF.o.items.map(function(i){var s=ST[i.status]||['',''];
         var sc=i.scenarios?'<div class="tiles">'+(i.base?'<div class="tile"><span>'+esc(i.base.label)+'</span><b>'+num(i.base.value)+' '+esc(i.base.unit)+'</b></div>':'')+i.scenarios.map(function(x){return '<div class="tile"><span>'+esc(x.label)+'</span><b>'+num(x.value)+' '+esc(x.unit)+'</b></div>'}).join('')+'</div>':'';
         return '<article class="card"><p><span class="bar" style="background:'+s[1]+';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span><b>'+esc(s[0])+'</b> · '+fmtDate(i.when)+'</p><h2>'+esc(i.title)+'</h2><p>'+esc(i.body)+'</p>'+sc+'<p><b>Ne yapmalı:</b> '+esc(i.effect)+'</p><p class="src">Kaynak: '+i.sources.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(new URL(u).hostname.replace('www.',''))+'</a>'}).join(' · ')+'</p></article>'}).join('');return}
-    if(!bulletin){main.innerHTML=head('Esnabız','Sektörünü ve bölgeni soldaki menüden seç')+'<div class="empty">Bülten için sektör ve bölge seç.</div>';return}
+    if(!bulletin){main.innerHTML=head('Esnabız','Defter türünü ve işini soldaki menüden seç')+'<div class="empty">Bülten için defter türü ve iş seçip Ekle\'ye bas.</div>';return}
     var it=bulletin.items,sub=bulletin.sector+' · '+bulletin.area+' · '+bulletin.date_label;
     if(view==='son-tarihler'){
       var rows=it.filter(function(i){return i.deadline}).sort(function(a,b){return a.deadline<b.deadline?-1:1});
@@ -231,7 +231,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   var tagsEl=document.getElementById('tags'),addBtn=document.getElementById('addseg');
   function getTags(){return get('dr.tags',[])}
   function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag">'+esc(nameOf(cat.regions,x.r).replace('İstanbul / ',''))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
-  addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce bölge ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
+  addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce defter türü ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
     var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s}))t.push({r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
   tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);drawTags();load()});
   document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),tags:getTags(),done:get(KEY_DONE,{})};
@@ -241,7 +241,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     if(!t.length){render();return}
     main.innerHTML='<div class="empty">Bülten yükleniyor…</div>';
     var rs=t.map(function(x){return x.r}).filter(function(v,i,a){return a.indexOf(v)===i}),ss=t.map(function(x){return x.s}).filter(function(v,i,a){return a.indexOf(v)===i});
-    Promise.all(rs.map(function(r){return j('data/region/'+encodeURIComponent(r)+'.json')}).concat(ss.map(function(s){return j('data/sector/'+encodeURIComponent(s)+'.json').catch(function(){return {items:[]}})}))).then(function(a){
+    Promise.all(rs.map(function(r){return j('data/defter/'+encodeURIComponent(r)+'.json')}).concat([j('data/defter/GENEL.json')],ss.map(function(s){return j('data/sector/'+encodeURIComponent(s)+'.json').catch(function(){return {items:[]}})}))).then(function(a){
       var seen={},items=[];a.forEach(function(f){(f.items||[]).forEach(function(i){if(!seen[i.id]){seen[i.id]=1;items.push(i)}})});
       var o={acil:0,onemli:1,maliyet:2,destek:3};items.sort(function(x,y){return o[x.level]-o[y.level]});
       bulletin={sector:t.length===1?nameOf(cat.sectors,t[0].s):t.length+' etiket',area:t.length===1?nameOf(cat.regions,t[0].r):rs.map(function(r){return nameOf(cat.regions,r).replace('İstanbul / ','')}).join(', '),date_label:a[0].date_label,items:items};
@@ -250,7 +250,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   }
   j('data/segments.json').then(function(c){
     cat=c;
-    reg.innerHTML='<option value="">Bölge seç…</option>'+c.regions.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('');
+    reg.innerHTML='<option value="">Defter türü seç…</option>'+c.regions.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('');
     sec.innerHTML='<option value="">İş seç…</option>'+c.sectors.map(function(x){return '<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>'}).join('');
     var r=get('dr.region',null),s=get('dr.sector',null);
     if(!getTags().length&&r&&s&&c.regions.some(function(x){return x.code===r&&x.active}))set('dr.tags',[{r:r,s:s}]);
