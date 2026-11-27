@@ -98,6 +98,14 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   .tbl{overflow-x:auto}
 }
 .sh{font-size:15px;margin:22px 0 8px}
+.addbtn{width:100%;margin-top:10px;padding:9px 12px;border:0;border-radius:10px;background:#4FA58F;color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:background .15s}
+.addbtn:hover{background:#3f8f7a}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:999px;background:rgba(79,165,143,.18);color:#d9efe8;font-size:12.5px;line-height:1.3}
+.tag button{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;width:20px;height:20px;border-radius:50%;cursor:pointer;opacity:.7}
+.tag button:hover{opacity:1;background:rgba(255,255,255,.12)}
+.addbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#d9efe8;margin:0 0 10px}
+.addbtn.ghost:hover{background:rgba(255,255,255,.08)}
 </style>
 </head>
 <body>
@@ -114,7 +122,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <div class="app">
 <aside id="side">
 <a class="brand" href="#bugun"><svg width="32" height="32" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="96" fill="#0E6B5C"/><g fill="none" stroke="#fff" stroke-width="28"><circle cx="256" cy="256" r="170"/><circle cx="256" cy="256" r="70"/><path d="M256 256 L370 160"/></g></svg><span><b>Esnabız</b><small>Haberin ola.</small></span></a>
-<div class="segbox"><label for="reg">Bölge</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select></div>
+<div class="segbox"><label for="reg">Bölge</label><select id="reg"></select><label for="sec">İş</label><select id="sec"></select><button type="button" id="addseg" class="addbtn">+ Ekle</button><div id="tags" class="tags"></div></div>
 <nav aria-label="Ana menü">
 <h3>Bülten</h3>
 <ul>
@@ -137,6 +145,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <li><a href="#hakkinda" data-view="hakkinda"><span><span class="bar" style="background:#6E7F78"></span>Nasıl çalışır</span></a></li>
 </ul>
 </nav>
+<button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -219,26 +228,34 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   var reg=document.getElementById('reg'),sec=document.getElementById('sec'),cat={regions:[],sectors:[]};
   function j(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
   function nameOf(list,code){var f=list.filter(function(x){return x.code===code})[0];return f?f.name:code}
+  var tagsEl=document.getElementById('tags'),addBtn=document.getElementById('addseg');
+  function getTags(){return get('dr.tags',[])}
+  function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag">'+esc(nameOf(cat.regions,x.r).replace('İstanbul / ',''))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
+  addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce bölge ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
+    var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s}))t.push({r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
+  tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);drawTags();load()});
+  document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),tags:getTags(),done:get(KEY_DONE,{})};
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='esnabiz-ayarlar-'+d.saved.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();});
   function load(){
-    var r=reg.value,s=sec.value;bulletin=null;counts();
-    if(!r||!s){render();return}
-    set('dr.region',r);set('dr.sector',s);
+    var t=getTags();bulletin=null;counts();
+    if(!t.length){render();return}
     main.innerHTML='<div class="empty">Bülten yükleniyor…</div>';
-    Promise.all([j('data/region/'+encodeURIComponent(r)+'.json'),j('data/sector/'+encodeURIComponent(s)+'.json').catch(function(){return {items:[]}})]).then(function(a){
-      var common=a[0],own=(a[1].items||[]);
-      bulletin={sector:nameOf(cat.sectors,s),area:nameOf(cat.regions,r),date_label:common.date_label,items:own.filter(function(i){return i.level==='acil'}).concat(common.items.filter(function(i){return i.level==='acil'}),own.filter(function(i){return i.level!=='acil'}),common.items.filter(function(i){return i.level!=='acil'})).sort(function(x,y){var o={acil:0,onemli:1,maliyet:2,destek:3};return o[x.level]-o[y.level]})};
+    var rs=t.map(function(x){return x.r}).filter(function(v,i,a){return a.indexOf(v)===i}),ss=t.map(function(x){return x.s}).filter(function(v,i,a){return a.indexOf(v)===i});
+    Promise.all(rs.map(function(r){return j('data/region/'+encodeURIComponent(r)+'.json')}).concat(ss.map(function(s){return j('data/sector/'+encodeURIComponent(s)+'.json').catch(function(){return {items:[]}})}))).then(function(a){
+      var seen={},items=[];a.forEach(function(f){(f.items||[]).forEach(function(i){if(!seen[i.id]){seen[i.id]=1;items.push(i)}})});
+      var o={acil:0,onemli:1,maliyet:2,destek:3};items.sort(function(x,y){return o[x.level]-o[y.level]});
+      bulletin={sector:t.length===1?nameOf(cat.sectors,t[0].s):t.length+' etiket',area:t.length===1?nameOf(cat.regions,t[0].r):rs.map(function(r){return nameOf(cat.regions,r).replace('İstanbul / ','')}).join(', '),date_label:a[0].date_label,items:items};
       counts();render();
     }).catch(function(){main.innerHTML='<div class="empty">Bülten şu an yüklenemedi. Biraz sonra tekrar dene.</div>'});
   }
-  reg.addEventListener('change',load);sec.addEventListener('change',load);
   j('data/segments.json').then(function(c){
     cat=c;
     reg.innerHTML='<option value="">Bölge seç…</option>'+c.regions.map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('');
     sec.innerHTML='<option value="">İş seç…</option>'+c.sectors.map(function(x){return '<option value="'+esc(x.code)+'">'+esc(x.name)+'</option>'}).join('');
     var r=get('dr.region',null),s=get('dr.sector',null);
-    if(r&&c.regions.some(function(x){return x.code===r&&x.active}))reg.value=r;
-    if(s&&c.sectors.some(function(x){return x.code===s}))sec.value=s;
-    load();
+    if(!getTags().length&&r&&s&&c.regions.some(function(x){return x.code===r&&x.active}))set('dr.tags',[{r:r,s:s}]);
+    set('dr.tags',getTags().filter(function(x){return c.regions.some(function(y){return y.code===x.r&&y.active})&&c.sectors.some(function(y){return y.code===x.s})}));
+    drawTags();load();
   }).catch(function(){main.innerHTML='<div class="empty">Uygulama şu an yüklenemedi.</div>'});
 })();
 </script>
