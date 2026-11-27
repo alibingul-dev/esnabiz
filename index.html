@@ -103,6 +103,8 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 .addbtn:hover{background:#3f8f7a}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .tag{display:inline-flex;align-items:center;gap:4px;padding:4px 4px 4px 10px;border-radius:999px;background:rgba(79,165,143,.18);color:#d9efe8;font-size:12.5px;line-height:1.3}
+.tag{cursor:pointer;border:1px solid transparent}
+.tag.on{background:#4FA58F;color:#fff;border-color:#7fd0bb}
 .tag button{border:0;background:transparent;color:inherit;font-size:15px;line-height:1;width:20px;height:20px;border-radius:50%;cursor:pointer;opacity:.7}
 .tag button:hover{opacity:1;background:rgba(255,255,255,.12)}
 .addbtn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#d9efe8;margin:0 0 10px}
@@ -150,7 +152,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <button type="button" id="install" class="addbtn" hidden>📲 Uygulamayı indir</button>
 <p id="iosHint" class="ver" hidden>iPhone: Safari'de Paylaş → Ana Ekrana Ekle</p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.7 · 27 Kasım 2026</p>
+<p class="ver">v1.8 · 27 Kasım 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -236,10 +238,16 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   function nameOf(list,code){var f=list.filter(function(x){return x.code===code})[0];return f?f.name:code}
   var tagsEl=document.getElementById('tags'),addBtn=document.getElementById('addseg');
   function getTags(){return get('dr.tags',[])}
-  function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag">'+esc(nameOf(cat.regions,x.r).replace('İstanbul / ',''))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
+  function drawTags(){var t=getTags();tagsEl.innerHTML=t.map(function(x,i){return '<span class="tag'+(ACTIVE===i?' on':'')+'" data-tag="'+i+'" role="button" tabindex="0" title="Yalnız bu etiketi göster">'+esc(nameOf(cat.regions,x.r).replace('İstanbul / ',''))+' · '+esc(nameOf(cat.sectors,x.s))+'<button type="button" data-del="'+i+'" aria-label="Etiketi sil">×</button></span>'}).join('')}
   addBtn.addEventListener('click',function(){var r=reg.value,s=sec.value;if(!r||!s){addBtn.textContent='Önce defter türü ve iş seç';setTimeout(function(){addBtn.textContent='+ Ekle'},1500);return}
     var t=getTags();if(!t.some(function(x){return x.r===r&&x.s===s}))t.push({r:r,s:s});set('dr.tags',t);reg.value='';sec.value='';drawTags();load()});
-  tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(!b)return;var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);drawTags();load()});
+  tagsEl.addEventListener('click',function(e){var b=e.target.closest('[data-del]');if(b){var t=getTags();t.splice(+b.getAttribute('data-del'),1);set('dr.tags',t);ACTIVE=null;drawTags();load();return}
+    var g=e.target.closest('[data-tag]');if(!g)return;var k=+g.getAttribute('data-tag');ACTIVE=ACTIVE===k?null:k;drawTags();applyTag();counts();render()});
+  var ACTIVE=null,FULL=null;
+  function applyTag(){if(!FULL)return;var t=getTags();
+    if(ACTIVE===null||!t[ACTIVE]){bulletin.items=FULL.items;bulletin.sector=FULL.sector;bulletin.area=FULL.area;return}
+    var x=t[ACTIVE],ok=FULL.src;bulletin.items=FULL.items.filter(function(i){var s=ok[i.id]||[];return s.indexOf('GENEL')>=0||s.indexOf('d:'+x.r)>=0||s.indexOf('s:'+x.s)>=0});
+    bulletin.sector=nameOf(cat.sectors,x.s);bulletin.area=nameOf(cat.regions,x.r)}
   document.getElementById('backup').addEventListener('click',function(){var d={app:'esnabiz',version:1,saved:new Date().toISOString(),role:ROLE,tags:getTags(),done:get(KEY_DONE,{})};
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:'application/json'}));a.download='esnabiz-ayarlar-'+d.saved.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();});
   var ROLE=get('dr.role','esnaf'),roleEl=document.getElementById('role');roleEl.value=ROLE;
@@ -258,10 +266,10 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     main.innerHTML='<div class="empty">Bülten yükleniyor…</div>';
     var rs=t.map(function(x){return x.r}).filter(function(v,i,a){return a.indexOf(v)===i}),ss=t.map(function(x){return x.s}).filter(function(v,i,a){return a.indexOf(v)===i});
     Promise.all(rs.map(function(r){return j('data/defter/'+encodeURIComponent(r)+'.json')}).concat([j('data/defter/GENEL.json')],ss.map(function(s){return j('data/sector/'+encodeURIComponent(s)+'.json').catch(function(){return {items:[]}})}))).then(function(a){
-      var seen={},items=[];a.forEach(function(f){(f.items||[]).forEach(function(i){if(!seen[i.id]){seen[i.id]=1;items.push(i)}})});
+      var seen={},items=[],src={},keys=rs.map(function(r){return 'd:'+r}).concat(['GENEL'],ss.map(function(s){return 's:'+s}));a.forEach(function(f,fi){(f.items||[]).forEach(function(i){(src[i.id]=src[i.id]||[]).push(keys[fi]);if(!seen[i.id]){seen[i.id]=1;items.push(i)}})});
       var o={acil:0,onemli:1,maliyet:2,destek:3};items.sort(function(x,y){return o[x.level]-o[y.level]});
       bulletin={sector:t.length===1?nameOf(cat.sectors,t[0].s):t.length+' etiket',area:t.length===1?nameOf(cat.regions,t[0].r):rs.map(function(r){return nameOf(cat.regions,r).replace('İstanbul / ','')}).join(', '),date_label:a[0].date_label,items:items};
-      counts();render();
+      FULL={items:items,src:src,sector:bulletin.sector,area:bulletin.area};applyTag();counts();render();
     }).catch(function(){main.innerHTML='<div class="empty">Bülten şu an yüklenemedi. Biraz sonra tekrar dene.</div>'});
   }
   j('data/segments.json').then(function(c){
