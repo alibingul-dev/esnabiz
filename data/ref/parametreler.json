@@ -1,0 +1,128 @@
+{
+ "source": "https://www.muhasebetr.com/bordro-parametreleri/",
+ "source_name": "MuhasebeTR",
+ "fetched": "2026-11-27",
+ "period": "2026 1. dönem (asgari ücret Ocak-Haziran)",
+ "note": "Resmî tutarlar için SGK ve GİB'den teyit edilmeli.",
+ "items": [
+  {
+   "key": "asgari_brut_aylik",
+   "label": "Asgari ücret brüt (aylık)",
+   "value": 33030.0,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "asgari_brut_gunluk",
+   "label": "Asgari ücret brüt (günlük)",
+   "value": 1101.0,
+   "unit": "TL/gün"
+  },
+  {
+   "key": "asgari_net_aylik",
+   "label": "Asgari ücret net (aylık)",
+   "value": 28075.5,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "sgk_taban",
+   "label": "SGK prime esas kazanç tabanı",
+   "value": 33030.0,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "sgk_tavan",
+   "label": "SGK prime esas kazanç tavanı",
+   "value": 297270.0,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "kidem_tavan",
+   "label": "Kıdem tazminatı tavanı",
+   "value": 64948.77,
+   "unit": "TL"
+  },
+  {
+   "key": "yemek_gv_istisna",
+   "label": "Vergiden istisna yemek bedeli",
+   "value": 300,
+   "unit": "TL/gün"
+  },
+  {
+   "key": "yemek_sgk_istisna",
+   "label": "SGK'dan istisna yemek bedeli",
+   "value": 158.0,
+   "unit": "TL/gün"
+  },
+  {
+   "key": "cocuk_sgk_istisna",
+   "label": "SGK'dan istisna çocuk yardımı",
+   "value": 660.6,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "aile_sgk_istisna",
+   "label": "SGK'dan istisna aile yardımı",
+   "value": 3303.0,
+   "unit": "TL/ay"
+  },
+  {
+   "key": "damga_ucret",
+   "label": "Ücretlerde damga vergisi",
+   "value": 0.759,
+   "unit": "%"
+  },
+  {
+   "key": "emzirme",
+   "label": "Emzirme ödeneği",
+   "value": 1621.0,
+   "unit": "TL"
+  }
+ ],
+ "gv_dilimleri": {
+  "unit": "TL (kümülatif matrah), oran %",
+  "rows": [
+   [
+    0,
+    190000,
+    0,
+    15
+   ],
+   [
+    190000,
+    400000,
+    28500,
+    20
+   ],
+   [
+    400000,
+    1500000,
+    70500,
+    27
+   ],
+   [
+    1500000,
+    5300000,
+    367500,
+    35
+   ],
+   [
+    5300000,
+    null,
+    1697500,
+    40
+   ]
+  ],
+  "cols": [
+   "alt",
+   "ust",
+   "alt_dilim_vergisi_TL",
+   "oran_%"
+  ]
+ },
+ "engelli_indirimi": {
+  "unit": "TL/ay",
+  "1": 12000,
+  "2": 7000,
+  "3": 3000
+ }
+}
