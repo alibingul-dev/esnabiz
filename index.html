@@ -6,6 +6,7 @@
 <title>Esnabız</title>
 <meta name="theme-color" content="#0E6B5C">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -146,8 +147,10 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <li><a href="#hakkinda" data-view="hakkinda"><span><span class="bar" style="background:#6E7F78"></span>Nasıl çalışır</span></a></li>
 </ul>
 </nav>
+<button type="button" id="install" class="addbtn" hidden>📲 Uygulamayı indir</button>
+<p id="iosHint" class="ver" hidden>iPhone: Safari'de Paylaş → Ana Ekrana Ekle</p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.6 · 27 Kasım 2026</p>
+<p class="ver">v1.7 · 27 Kasım 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -242,6 +245,13 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   var ROLE=get('dr.role','esnaf'),roleEl=document.getElementById('role');roleEl.value=ROLE;
   function fillReg(){reg.innerHTML='<option value="">Defter türü seç…</option>'+cat.regions.filter(function(x){return !x.roles||x.roles.indexOf(ROLE)>=0}).map(function(x){return '<option value="'+esc(x.code)+'"'+(x.active?'':' disabled')+'>'+esc(x.name)+(x.active?'':' (yakında)')+'</option>'}).join('')}
   roleEl.addEventListener('change',function(){ROLE=roleEl.value;set('dr.role',ROLE);fillReg();render()});
+  (function(){var ib=document.getElementById('install'),ih=document.getElementById('iosHint'),dp=null,sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+    if(sa)return;
+    if(/iphone|ipad|ipod/i.test(navigator.userAgent)){ib.hidden=false;ib.addEventListener('click',function(){ih.hidden=!ih.hidden});return}
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ib.hidden=false});
+    ib.addEventListener('click',function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
+    window.addEventListener('appinstalled',function(){ib.hidden=true});})();
   function load(){
     var t=getTags();bulletin=null;counts();
     if(!t.length){render();return}
