@@ -1,0 +1,57 @@
+{
+ "updated": "2026-11-27",
+ "items": [
+  {
+   "id": "ydo-2027",
+   "status": "guclu",
+   "when": "2027-01-01",
+   "title": "Harç, ceza ve maktu vergiler %27,83 artacak",
+   "body": "TÜİK verisine göre 2027 yeniden değerleme oranı %27,83. Harç, idari para cezası ve maktu tutarlar 1 Ocak 2027'den bu oranla güncellenir. Cumhurbaşkanının oranı %50'ye kadar artırma ya da azaltma yetkisi var; Resmî Gazete tebliği bekleniyor.",
+   "effect": "Ruhsat, harç ve ceza bütçeni %27,83 artırarak planla.",
+   "sources": [
+    "https://www.memurlar.net/haber/1182942/",
+    "https://www.posta.com.tr/ekonomi/vergi-harc-ve-cezalarda-yeni-tarife-3060460"
+   ]
+  },
+  {
+   "id": "emlak-2027",
+   "status": "kesin",
+   "when": "2027-01-01",
+   "title": "Emlak vergisi 2027'de yeniden değerleme oranı kadar artacak",
+   "body": "Tebliğe göre 2027, 2028 ve 2029'da emlak vergisi matrahları bir önceki yılın değerinin yeniden değerleme oranında artırılmasıyla hesaplanacak.",
+   "effect": "İşyeri senin adınaysa 2027 emlak vergisi yaklaşık %27,83 yüksek gelir.",
+   "sources": [
+    "https://www.ntv.com.tr/ntvpara/emlak-vergisinde-bu-ayrintilara-dikkat-edin-1705604"
+   ]
+  },
+  {
+   "id": "asgari-2027",
+   "status": "belirsiz",
+   "when": "2026-12-31",
+   "title": "2027 asgari ücreti Aralık'ta belli olacak",
+   "body": "Asgari Ücret Tespit Komisyonu Aralık'ta toplanacak; geçen yıl ücret 23 Aralık'ta açıklandı. Ekonomistler %25–30 artış bekliyor. Tahmin, kesin değil.",
+   "effect": "Personel maliyetini iki senaryoyla planla; SGK prim tabanı da asgari ücretle birlikte yükselir.",
+   "scenarios": [
+    {
+     "label": "%25 artış",
+     "value": 41287.5,
+     "unit": "TL/ay brüt"
+    },
+    {
+     "label": "%30 artış",
+     "value": 42939.0,
+     "unit": "TL/ay brüt"
+    }
+   ],
+   "base": {
+    "label": "Bugünkü brüt asgari ücret",
+    "value": 33030.0,
+    "unit": "TL/ay"
+   },
+   "sources": [
+    "https://www.dunya.com/gundem/asgari-ucret-ne-zaman-aciklanacak-asgari-ucret-zammi-ne-kadar-olacak-haberi-839027",
+    "https://www.muhasebetr.com/bordro-parametreleri/"
+   ]
+  }
+ ]
+}

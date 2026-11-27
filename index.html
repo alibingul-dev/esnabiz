@@ -97,6 +97,7 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
   .head h1{font-size:26px}
   .tbl{overflow-x:auto}
 }
+.sh{font-size:15px;margin:22px 0 8px}
 </style>
 </head>
 <body>
@@ -125,6 +126,11 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
 <li><a href="#yukumluluk" data-view="yukumluluk"><span><span class="bar" style="background:#F2994A"></span>Yükümlülükler</span><span class="cnt" data-cnt="yuk"></span></a></li>
 <li><a href="#maliyet" data-view="maliyet"><span><span class="bar" style="background:#E0B43A"></span>Maliyet</span><span class="cnt" data-cnt="maliyet"></span></a></li>
 <li><a href="#destek" data-view="destek"><span><span class="bar" style="background:#9FB0A8"></span>Destekler</span><span class="cnt" data-cnt="destek"></span></a></li>
+</ul>
+<h3>Başvuru</h3>
+<ul>
+<li><a href="#rakamlar" data-view="rakamlar"><span><span class="bar" style="background:#5B8DEF"></span>Rakamlar</span></a></li>
+<li><a href="#olasiliklar" data-view="olasiliklar"><span><span class="bar" style="background:#B06AD9"></span>Olasılıklar</span></a></li>
 </ul>
 <h3>Esnabız</h3>
 <ul>
@@ -172,11 +178,29 @@ th{font-size:13px;color:var(--muted);font-weight:600;background:#FAFBFA}
     var c={all:it.length,deadline:it.filter(function(i){return i.deadline}).length,yuk:it.filter(function(i){return i.level==='acil'||i.level==='onemli'}).length,maliyet:it.filter(function(i){return i.level==='maliyet'}).length,destek:it.filter(function(i){return i.level==='destek'}).length};
     document.querySelectorAll('[data-cnt]').forEach(function(e){e.textContent=has?c[e.getAttribute('data-cnt')]:''})
   }
+  var REF={};
+  function num(v){return v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
+  function tl(v){return v.toLocaleString('tr-TR')+' TL'}
+  Promise.all(['data/ref/parametreler.json','data/ref/vergi-takvimi.json','data/ref/olasiliklar.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})})).then(function(a){REF={p:a[0],t:a[1],o:a[2]};render()}).catch(function(){});
   function render(){
     var view=(location.hash||'#bugun').slice(1);
     document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     side.classList.remove('open');scrim.classList.remove('open');
     if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin sektörüne ve bölgene uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin sektör ve bölge ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
+    if(view==='rakamlar'){if(!REF.p){main.innerHTML=head('Rakamlar','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
+      var p=REF.p,t=REF.t,today=new Date().toISOString().slice(0,10);
+      var g=p.gv_dilimleri.rows.map(function(r){return '<tr><td>'+tl(r[0])+(r[1]==null?' üstü':' – '+tl(r[1]))+'</td><td>'+tl(r[2])+'</td><td>%'+r[3]+'</td></tr>'}).join('');
+      var cal=t.items.filter(function(i){return i.date>=today}).map(function(i){var d=daysLeft(i.date);return '<tr><td>'+fmtDate(i.date)+'</td><td>'+d+' gün</td><td>'+esc(i.title)+'</td></tr>'}).join('');
+      main.innerHTML=head('Rakamlar',p.period)+
+      '<div class="tbl"><table><thead><tr><th>Parametre</th><th>Değer</th></tr></thead><tbody>'+p.items.map(function(i){return '<tr><td>'+esc(i.label)+'</td><td>'+(i.unit==='%'?'%'+i.value.toLocaleString('tr-TR'):num(i.value)+' '+esc(i.unit))+'</td></tr>'}).join('')+'</tbody></table></div>'+
+      '<h2 class="sh">Gelir vergisi dilimleri (ücretliler)</h2><div class="tbl"><table><thead><tr><th>Kümülatif matrah</th><th>Alt dilimin vergisi</th><th>Aşan kısma oran</th></tr></thead><tbody>'+g+'</tbody></table></div>'+
+      '<h2 class="sh">Vergi takvimi</h2><div class="tbl"><table><thead><tr><th>Son tarih</th><th>Kalan</th><th>Yükümlülük</th></tr></thead><tbody>'+(cal||'<tr><td colspan="3">Yaklaşan tarih yok.</td></tr>')+'</tbody></table></div>'+
+      '<p class="src">Kaynak: <a href="'+esc(p.source)+'" target="_blank" rel="noopener">MuhasebeTR bordro parametreleri</a> · <a href="'+esc(t.source)+'" target="_blank" rel="noopener">MuhasebeTR vergi takvimi</a> · '+esc(p.note)+'</p>';return}
+    if(view==='olasiliklar'){if(!REF.o){main.innerHTML=head('Olasılıklar','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
+      var ST={kesin:['Kesinleşti','#4FA58F'],guclu:['Güçlü olasılık','#E0B43A'],belirsiz:['Belirsiz','#9FB0A8']};
+      main.innerHTML=head('Olasılıklar','Yaklaşan olası değişiklikler · güncelleme '+fmtDate(REF.o.updated))+REF.o.items.map(function(i){var s=ST[i.status]||['',''];
+        var sc=i.scenarios?'<div class="tiles">'+(i.base?'<div class="tile"><span>'+esc(i.base.label)+'</span><b>'+num(i.base.value)+' '+esc(i.base.unit)+'</b></div>':'')+i.scenarios.map(function(x){return '<div class="tile"><span>'+esc(x.label)+'</span><b>'+num(x.value)+' '+esc(x.unit)+'</b></div>'}).join('')+'</div>':'';
+        return '<article class="card"><p><span class="bar" style="background:'+s[1]+';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px"></span><b>'+esc(s[0])+'</b> · '+fmtDate(i.when)+'</p><h2>'+esc(i.title)+'</h2><p>'+esc(i.body)+'</p>'+sc+'<p><b>Ne yapmalı:</b> '+esc(i.effect)+'</p><p class="src">Kaynak: '+i.sources.map(function(u){return '<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(new URL(u).hostname.replace('www.',''))+'</a>'}).join(' · ')+'</p></article>'}).join('');return}
     if(!bulletin){main.innerHTML=head('Esnabız','Sektörünü ve bölgeni soldaki menüden seç')+'<div class="empty">Bülten için sektör ve bölge seç.</div>';return}
     var it=bulletin.items,sub=bulletin.sector+' · '+bulletin.area+' · '+bulletin.date_label;
     if(view==='son-tarihler'){
