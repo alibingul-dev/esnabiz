@@ -1,0 +1,77 @@
+{
+ "year": 2026,
+ "updated": "2026-12-03",
+ "next_update": "2027 tutarları her yıl Aralık sonunda (genelde 31 Aralık) Resmî Gazete'de yayımlanan VUK ve GVK genel tebliğleriyle gelir; Esnabız aynı gün günceller.",
+ "note": "Tutarlar resmî tebliğlerden derlenmiştir; kayıt öncesi mali müşavirinle teyit et.",
+ "groups": [
+  {
+   "key": "bilanco",
+   "title": "Bilanço esasına geçiş hadleri",
+   "defter": ["ISL", "BIL", "BLM"],
+   "hint": "Bu tutarları aşan işletme defteri mükellefi bilanço esasına geçer; altında kalan işletme hesabında kalabilir.",
+   "law": "VUK md. 177 · VUK Genel Tebliği Sıra No: 588",
+   "rows": [
+    {"label": "Yıllık alış tutarı (mal alım-satımı)", "value": 2500000, "unit": "TL"},
+    {"label": "Yıllık satış tutarı (mal alım-satımı)", "value": 3500000, "unit": "TL"},
+    {"label": "Yıllık gayrisafi iş hasılatı (hizmet ve diğer işler)", "value": 1200000, "unit": "TL"},
+    {"label": "İş hasılatının 5 katı + yıllık satış tutarı (ikisi birlikte yapılıyorsa)", "value": 2500000, "unit": "TL"}
+   ],
+   "source": "https://www.pwc.com.tr/tr/hizmetlerimiz/vergi/vergi-portali/pratik-bilgiler/hadler-ve-tutarlar/bilanco-usulune-gore-defter-tutma-hadleri.html"
+  },
+  {
+   "key": "basit",
+   "title": "Basit usul sınırları",
+   "defter": ["BST", "BLM"],
+   "hint": "Bu tutarlardan birini aşan basit usul mükellefi izleyen yıldan itibaren gerçek usule (işletme defteri) geçer. 2026'dan itibaren basit usule nüfus kriteri de eklendi (GİB Gelir Vergisi Sirküleri/100).",
+   "law": "GVK md. 47-48 · Gelir Vergisi Genel Tebliği Seri No: 332",
+   "rows": [
+    {"label": "Yıllık kira bedeli toplamı (büyükşehir)", "value": 99000, "unit": "TL"},
+    {"label": "Yıllık kira bedeli toplamı (diğer yerler)", "value": 60000, "unit": "TL"},
+    {"label": "Yıllık alış tutarı", "value": 1200000, "unit": "TL"},
+    {"label": "Yıllık satış tutarı", "value": 1900000, "unit": "TL"},
+    {"label": "Yıllık gayrisafi iş hasılatı", "value": 600000, "unit": "TL"},
+    {"label": "Alım-satım ve diğer işler birlikte (satış + iş hasılatı)", "value": 1200000, "unit": "TL"}
+   ],
+   "source": "https://www.alomaliye.com/2025/12/31/gelir-vergisi-genel-tebligi-seri-no-332-gvk-332/"
+  },
+  {
+   "key": "kayit",
+   "title": "Kayıt ve belge sınırları",
+   "defter": ["ISL", "BIL", "BST", "SMM", "BRS", "BLM"],
+   "hint": "Muhasebe kaydında en sık bakılan tutarlar.",
+   "law": "VUK md. 232, 313, 323 · VUK Genel Tebliği Sıra No: 588 · KDV Genel Uygulama Tebliği",
+   "rows": [
+    {"label": "Doğrudan gider yazılacak demirbaş (amortisman sınırı)", "value": 12000, "unit": "TL (KDV hariç)"},
+    {"label": "Zorunlu fatura düzenleme sınırı", "value": 12000, "unit": "TL"},
+    {"label": "KDV kısmi tevkifat sınırı", "value": 12000, "unit": "TL (KDV dahil)"},
+    {"label": "Şüpheli alacak tutarı", "value": 25000, "unit": "TL"}
+   ],
+   "source": "https://www.alomaliye.com/2025/12/31/vergi-usul-kanunu-genel-tebligi-sira-no-588-vuk-588/"
+  },
+  {
+   "key": "binek",
+   "title": "Binek otomobil gider kısıtlaması (KKEG)",
+   "defter": ["ISL", "BIL", "SMM", "BRS", "BLM"],
+   "hint": "Bu tutarları aşan kısım gider yazılamaz, kanunen kabul edilmeyen gider (KKEG) olur.",
+   "law": "GVK md. 40/1-5, 40/7, 68 · Gelir Vergisi Genel Tebliği Seri No: 332",
+   "rows": [
+    {"label": "Kiralık binek otonun aylık kira bedeli", "value": 46000, "unit": "TL/ay (KDV hariç)"},
+    {"label": "Amortismana esas bedel (sıfır araç, ÖTV ve KDV hariç)", "value": 1380000, "unit": "TL"},
+    {"label": "Amortismana esas bedel (ÖTV ve KDV maliyete eklenirse ya da ikinci el)", "value": 2600000, "unit": "TL"}
+   ],
+   "source": "https://www.muhasebetr.com/yazarlarimiz/emreozercen/0176"
+  },
+  {
+   "key": "diger",
+   "title": "Diğer istisnalar",
+   "defter": ["ISL", "BIL", "BST", "SMM", "BLM"],
+   "hint": "",
+   "law": "GVK md. 21, 9/10 · Gelir Vergisi Genel Tebliği Seri No: 332",
+   "rows": [
+    {"label": "Mesken kira geliri istisnası", "value": 58000, "unit": "TL/yıl"},
+    {"label": "İnternetten satış hasılatı istisnası", "value": 1900000, "unit": "TL/yıl"}
+   ],
+   "source": "https://www.yontemymm.com.tr/uploads/pdfcatalog/2026-016.pdf"
+  }
+ ]
+}

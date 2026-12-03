@@ -145,6 +145,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 </ul>
 <h3>Başvuru</h3>
 <ul>
+<li><a href="#hadler" data-view="hadler"><span><span class="bar" style="background:#2FB3A0"></span>Yıllık hadler</span></a></li>
 <li><a href="#rakamlar" data-view="rakamlar"><span><span class="bar" style="background:#5B8DEF"></span>Rakamlar</span></a></li>
 <li><a href="#olasiliklar" data-view="olasiliklar"><span><span class="bar" style="background:#B06AD9"></span>Olasılıklar</span></a></li>
 </ul>
@@ -156,7 +157,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 <button type="button" id="install" class="addbtn">📲 Uygulamayı indir</button>
 <p id="iosHint" class="ver" hidden></p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.10 · 27 Kasım 2026</p>
+<p class="ver">v1.11 · 3 Aralık 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -202,12 +203,17 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
   var REF={};
   function num(v){return v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
   function tl(v){return v.toLocaleString('tr-TR')+' TL'}
-  Promise.all(['data/ref/parametreler.json','data/ref/vergi-takvimi.json','data/ref/olasiliklar.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})})).then(function(a){REF={p:a[0],t:a[1],o:a[2]};render()}).catch(function(){});
+  Promise.all(['data/ref/parametreler.json','data/ref/vergi-takvimi.json','data/ref/olasiliklar.json','data/ref/hadler.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})})).then(function(a){REF={p:a[0],t:a[1],o:a[2],h:a[3]};render()}).catch(function(){});
   function render(){
     var view=(location.hash||'#bugun').slice(1);
     document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     side.classList.remove('open');scrim.classList.remove('open');
-    if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin işine ve defter türüne uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin sektör ve bölge ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
+    if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin işine ve defter türüne uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin defter türü ve iş ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
+    if(view==='hadler'){if(!REF.h){main.innerHTML=head('Yıllık hadler','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
+      var h=REF.h,mine=getTags().map(function(x){return x.r}),gs=h.groups.slice().sort(function(a,b){return (mine.some(function(r){return b.defter.indexOf(r)>=0})?1:0)-(mine.some(function(r){return a.defter.indexOf(r)>=0})?1:0)});
+      main.innerHTML=head('Yıllık hadler',h.year+' yılı kanuni sınırlar · güncelleme '+fmtDate(h.updated))+gs.map(function(g){var on=mine.some(function(r){return g.defter.indexOf(r)>=0});
+        return '<h2 class="sh">'+esc(g.title)+(on?' · <span style="color:var(--accent-ink)">senin defterin</span>':'')+'</h2>'+(g.hint?'<p class="src">'+esc(g.hint)+'</p>':'')+'<div class="tbl"><table><thead><tr><th>Kalem</th><th>'+h.year+' tutarı</th></tr></thead><tbody>'+g.rows.map(function(r){return '<tr><td>'+esc(r.label)+'</td><td>'+tl(r.value).replace(/ TL$/,'')+' '+esc(r.unit)+'</td></tr>'}).join('')+'</tbody></table></div><p class="src">Dayanak: '+esc(g.law)+' · <a href="'+esc(g.source)+'" target="_blank" rel="noopener">kaynak</a></p>'}).join('')+
+      '<p class="src">'+esc(h.next_update)+' '+esc(h.note)+'</p>';return}
     if(view==='rakamlar'){if(!REF.p){main.innerHTML=head('Rakamlar','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
       var p=REF.p,t=REF.t,today=new Date().toISOString().slice(0,10);
       var g=p.gv_dilimleri.rows.map(function(r){return '<tr><td>'+tl(r[0])+(r[1]==null?' üstü':' – '+tl(r[1]))+'</td><td>'+tl(r[2])+'</td><td>%'+r[3]+'</td></tr>'}).join('');
