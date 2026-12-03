@@ -56,10 +56,11 @@
    "law": "GVK md. 40/1-5, 40/7, 68 · Gelir Vergisi Genel Tebliği Seri No: 332",
    "rows": [
     {"label": "Kiralık binek otonun aylık kira bedeli", "value": 46000, "unit": "TL/ay (KDV hariç)"},
+    {"label": "Gider yazılabilecek ÖTV + KDV toplamı (araç başına)", "value": 1200000, "unit": "TL"},
     {"label": "Amortismana esas bedel (sıfır araç, ÖTV ve KDV hariç)", "value": 1380000, "unit": "TL"},
     {"label": "Amortismana esas bedel (ÖTV ve KDV maliyete eklenirse ya da ikinci el)", "value": 2600000, "unit": "TL"}
    ],
-   "source": "https://www.muhasebetr.com/yazarlarimiz/emreozercen/0176"
+   "source": "https://www.alomaliye.com/2025/12/31/gelir-vergisi-genel-tebligi-seri-no-332-gvk-332/"
   },
   {
    "key": "diger",
