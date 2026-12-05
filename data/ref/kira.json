@@ -1,0 +1,29 @@
+{
+ "updated": "2026-12-05",
+ "rule": "Konut ve çatılı iş yeri kirasında yıllık artış, bir önceki ayın TÜFE 12 aylık ortalama değişimini aşamaz (TBK md. 344). %25 konut sınırı 1 Temmuz 2024'te bitti.",
+ "formula": "Yeni kira = mevcut kira × (1 + oran / 100)",
+ "next": "Bir sonraki oran TÜİK'in her ayın 3'ünde saat 10:00'da açıkladığı enflasyon bülteniyle gelir.",
+ "rows": [
+  [
+   "2026-01",
+   "Ocak 2026",
+   34.88
+  ],
+  [
+   "2026-06",
+   "Haziran 2026",
+   32.24
+  ],
+  [
+   "2026-08",
+   "Ağustos 2026",
+   31.9
+  ],
+  [
+   "2026-11",
+   "Kasım 2026",
+   31.23
+  ]
+ ],
+ "source": "https://www.muhasebenews.com/?p=171533"
+}

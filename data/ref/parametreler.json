@@ -124,5 +124,91 @@
   "1": 12000,
   "2": 7000,
   "3": 3000
+ },
+ "asgari_istisna": {
+  "title": "Asgari ücret gelir vergisi ve damga vergisi istisnası (2022'de kalkan AGİ'nin yerine)",
+  "unit": "TL",
+  "cols": [
+   "Ay",
+   "Kümülatif matrah (asgari ücret)",
+   "GV istisnası",
+   "Damga istisnası"
+  ],
+  "rows": [
+   [
+    "Ocak",
+    28075.5,
+    4211.32,
+    250.7
+   ],
+   [
+    "Şubat",
+    56151.0,
+    4211.32,
+    250.7
+   ],
+   [
+    "Mart",
+    84226.5,
+    4211.33,
+    250.7
+   ],
+   [
+    "Nisan",
+    112302.0,
+    4211.32,
+    250.7
+   ],
+   [
+    "Mayıs",
+    140377.5,
+    4211.33,
+    250.7
+   ],
+   [
+    "Haziran",
+    168453.0,
+    4211.33,
+    250.7
+   ],
+   [
+    "Temmuz",
+    196528.5,
+    4537.75,
+    250.7
+   ],
+   [
+    "Ağustos",
+    224604.0,
+    5615.1,
+    250.7
+   ],
+   [
+    "Eylül",
+    252679.5,
+    5615.1,
+    250.7
+   ],
+   [
+    "Ekim",
+    280755.0,
+    5615.1,
+    250.7
+   ],
+   [
+    "Kasım",
+    308830.5,
+    5615.1,
+    250.7
+   ],
+   [
+    "Aralık",
+    336906.0,
+    5615.1,
+    250.7
+   ]
+  ],
+  "hint": "Ocak–Haziran istisna %15 diliminden hesaplanır. Temmuzda asgari ücretin kümülatif matrahı 190.000 TL'yi aşar, istisna artar. Asgari ücretin üstünde kazanan çalışan 2. dilime daha erken girer: net ücret yılın ikinci yarısında düşer, bordroyu kümülatif matraha göre kontrol et.",
+  "law": "GVK md. 23/18 · DVK 2 sayılı tablo IV-1"
  }
 }

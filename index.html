@@ -157,7 +157,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 <button type="button" id="install" class="addbtn">📲 Uygulamayı indir</button>
 <p id="iosHint" class="ver" hidden></p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.11 · 3 Aralık 2026</p>
+<p class="ver">v1.12 · 5 Aralık 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
@@ -203,7 +203,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
   var REF={};
   function num(v){return v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})}
   function tl(v){return v.toLocaleString('tr-TR')+' TL'}
-  Promise.all(['data/ref/parametreler.json','data/ref/vergi-takvimi.json','data/ref/olasiliklar.json','data/ref/hadler.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})})).then(function(a){REF={p:a[0],t:a[1],o:a[2],h:a[3]};render()}).catch(function(){});
+  Promise.all(['data/ref/parametreler.json','data/ref/vergi-takvimi.json','data/ref/olasiliklar.json','data/ref/hadler.json','data/ref/kira.json'].map(function(u){return fetch(u,{cache:'no-cache'}).then(function(r){return r.json()})})).then(function(a){REF={p:a[0],t:a[1],o:a[2],h:a[3],k:a[4]};render()}).catch(function(){});
   function render(){
     var view=(location.hash||'#bugun').slice(1);
     document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
@@ -221,6 +221,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
       main.innerHTML=head('Rakamlar',p.period)+
       '<div class="tbl"><table><thead><tr><th>Parametre</th><th>Değer</th></tr></thead><tbody>'+p.items.map(function(i){return '<tr><td>'+esc(i.label)+'</td><td>'+(i.unit==='%'?'%'+i.value.toLocaleString('tr-TR'):num(i.value)+' '+esc(i.unit))+'</td></tr>'}).join('')+'</tbody></table></div>'+
       '<h2 class="sh">Gelir vergisi dilimleri (ücretliler)</h2><div class="tbl"><table><thead><tr><th>Kümülatif matrah</th><th>Alt dilimin vergisi</th><th>Aşan kısma oran</th></tr></thead><tbody>'+g+'</tbody></table></div>'+
+      (p.asgari_istisna?'<h2 class="sh">'+esc(p.asgari_istisna.title)+'</h2><p class="src">'+esc(p.asgari_istisna.hint)+'</p><div class="tbl"><table><thead><tr>'+p.asgari_istisna.cols.map(function(c){return '<th>'+esc(c)+'</th>'}).join('')+'</tr></thead><tbody>'+p.asgari_istisna.rows.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+num(r[1])+' TL</td><td>'+num(r[2])+' TL</td><td>'+num(r[3])+' TL</td></tr>'}).join('')+'</tbody></table></div><p class="src">Dayanak: '+esc(p.asgari_istisna.law)+'</p>':'')+
+      (REF.h?'<h2 class="sh">Demirbaş sınırı</h2><div class="tbl"><table><tbody>'+REF.h.groups.filter(function(x){return x.key==='kayit'})[0].rows.slice(0,1).map(function(r){return '<tr><td>'+esc(r.label)+'</td><td>'+num(r.value)+' '+esc(r.unit)+'</td></tr>'}).join('')+'</tbody></table></div><p class="src">Bu tutarı aşan alım amortismana tabi demirbaş olur; altı doğrudan gider yazılabilir. Dayanak: VUK md. 313.</p>':'')+
+      (REF.k?'<h2 class="sh">Aylık kira artış oranları</h2><p class="src">'+esc(REF.k.rule)+'</p><div class="tbl"><table><thead><tr><th>Uygulama ayı</th><th>Azami artış</th></tr></thead><tbody>'+REF.k.rows.slice().reverse().map(function(r){return '<tr><td>'+esc(r[1])+'</td><td>%'+r[2].toLocaleString('tr-TR')+'</td></tr>'}).join('')+'</tbody></table></div><p class="src">'+esc(REF.k.formula)+' · '+esc(REF.k.next)+' · <a href="'+esc(REF.k.source)+'" target="_blank" rel="noopener">kaynak</a></p>':'')+
       '<h2 class="sh">Vergi takvimi</h2><div class="tbl"><table><thead><tr><th>Son tarih</th><th>Kalan</th><th>Yükümlülük</th></tr></thead><tbody>'+(cal||'<tr><td colspan="3">Yaklaşan tarih yok.</td></tr>')+'</tbody></table></div>'+
       '<p class="src">Kaynak: <a href="'+esc(p.source)+'" target="_blank" rel="noopener">MuhasebeTR bordro parametreleri</a> · <a href="'+esc(t.source)+'" target="_blank" rel="noopener">MuhasebeTR vergi takvimi</a> · '+esc(p.note)+'</p>';return}
     if(view==='olasiliklar'){if(!REF.o){main.innerHTML=head('Olasılıklar','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
