@@ -1,0 +1,21 @@
+{
+  "updated": "2026-12-12",
+  "not": "KDV2 tevkifat bildirimi işlem kodları. Kaynak: kullanıcının KDV2 çalışma dosyasındaki BDP KODLAR tablosu. Listede olmayan tür için kod elle girilir.",
+  "kodlar": [
+    {"kod": "101", "ad": "Yurt dışından alınan hizmetler (KDV tamamı, sorumlu sıfatıyla)", "kdv": 20, "tev": 10, "kw": ["YURTDISI", "YURT DISI", "TAMAMI"], "odeme": "Yurtdışına Yapılan Ödemeler"},
+    {"kod": "201", "ad": "Yapım işleri ve birlikte ifa edilen mühendislik-mimarlık, etüt-proje", "kdv": 20, "tev": 4, "kw": ["YAPIM"]},
+    {"kod": "202", "ad": "Etüt, plan-proje ve danışmanlık hizmetleri", "kdv": 20, "tev": 9, "kw": ["ETUT", "DANISMANLIK"]},
+    {"kod": "203", "ad": "Makine, teçhizat, demirbaş ve taşıtlara ait tadil, bakım ve onarım", "kdv": 20, "tev": 7, "kw": ["MAKINE", "ONARIM", "TADIL"]},
+    {"kod": "205", "ad": "Organizasyon hizmetleri", "kdv": 20, "tev": 5, "kw": ["ORGANIZASYON"]},
+    {"kod": "206", "ad": "İşgücü temin hizmetleri", "kdv": 20, "tev": 9, "kw": ["ISGUCU", "IS GUCU"]},
+    {"kod": "207", "ad": "Özel güvenlik hizmeti", "kdv": 20, "tev": 9, "kw": ["GUVENLIK"]},
+    {"kod": "212", "ad": "Temizlik hizmeti", "kdv": 20, "tev": 9, "kw": ["TEMIZLIK"]},
+    {"kod": "213", "ad": "Çevre ve bahçe bakım hizmetleri", "kdv": 20, "tev": 9, "kw": ["CEVRE", "BAHCE"]},
+    {"kod": "214", "ad": "Servis taşımacılığı hizmeti", "kdv": 20, "tev": 5, "kw": ["SERVIS TASIMA"]},
+    {"kod": "216", "ad": "5018 sayılı Kanun cetvellerindeki idarelere yapılan diğer hizmetler", "kdv": 10, "tev": 5, "kw": ["5018"]},
+    {"kod": "219", "ad": "Bakır, çinko ve alüminyum ürünlerinin teslimi", "kdv": 20, "tev": 7, "kw": ["BAKIR", "CINKO", "ALUMINYUM"]},
+    {"kod": "224", "ad": "Yük taşımacılığı hizmeti", "kdv": 20, "tev": 2, "kw": ["YUK TASIMA"]},
+    {"kod": "225", "ad": "Ticari reklam hizmetleri", "kdv": 20, "tev": 3, "kw": ["REKLAM"]},
+    {"kod": "227", "ad": "Demir-çelik ürünlerinin teslimi", "kdv": 20, "tev": 5, "kw": ["DEMIRCELIK", "DEMIR CELIK"]}
+  ]
+}
