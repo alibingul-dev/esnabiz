@@ -269,7 +269,7 @@
     var L=losses(f);
     var h='<h2 class="sh">Nerede para kaybediyorsun</h2>';
     h+=L.items.length?'<ol class="blc-list blc-loss">'+L.items.map(function(o){return '<li><span class="blc-dot" style="background:#B42318"></span>'+esc(o.t)+'</li>'}).join('')+'</ol>':'<p class="src">Dosyada gider/zarar kalemi bulunamadı. Gelir tablosu da dosyadaysa gider kalemleri burada büyükten küçüğe listelenir.</p>';
-    if(L.tied.length)h+='<h2 class="sh">Paranın bağlandığı yerler</h2><ul class="blc-list">'+L.tied.map(function(t){return '<li><span class="blc-dot" style="background:#C4570A"></span>'+esc(t)+'</li>'}).join('')+'</ul>';
+    if(L.tied.length)h+='<h2 class="sh">Paranın bağlandığı yerler</h2><ul class="blc-list">'+L.tied.map(function(t){return '<li><span class="blc-dot" style="background:#C4570A"></span>'+esc(t)+(t.indexOf('Ortaklardan alacak')===0?' <a href="#adat">Adat hesapla →</a>':'')+'</li>'}).join('')+'</ul>';
     return h;
   }
   var RATIO_ROWS=[['cari','Cari oran',kat],['asit','Asit-test oranı',kat],['nakit','Nakit oranı',kat],['kaldirac','Toplam borç / aktif',yuzde],['ozkOran','Özkaynak / aktif',yuzde],['borcOzk','Toplam borç / özkaynak',kat],['netMarj','Net kâr marjı',yuzde],['roe','Özkaynak kârlılığı',yuzde],['roa','Aktif kârlılığı',yuzde]];
@@ -319,10 +319,12 @@
   var STYLE='.blc-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--card);border:2px dashed #9FB0A8;border-radius:14px;padding:30px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}.blc-drop:hover,.blc-drop.on{border-color:var(--accent);background:#EEF5F3}.blc-drop b{font-size:16px}.blc-drop span{font-size:14px;color:var(--muted)}'+
     '.blc-list{list-style:none;padding:0;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px}.blc-list li{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.5}.blc-list li:last-child{border-bottom:0}.blc-dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:6px}'+
     '.blc-warn{background:#FDF3E7;color:#7A3E0A;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:6px}.blc-warn p{margin:4px 0}.blc-in{font:inherit;font-size:14px;width:150px;max-width:100%;padding:6px 8px;border:1px solid #B9C3BE;border-radius:8px;text-align:right}.blc-in:focus-visible{outline:3px solid #2E9C84;outline-offset:1px}'+
+    '.ad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}.ad-grid label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--muted)}.ad-grid input,.ad-grid select{font:inherit;font-size:14px;padding:9px 10px;border:1px solid #B9C3BE;border-radius:8px;min-height:42px;background:#fff;color:var(--ink)}.ad-grid input:disabled{background:#F1F2F0}'+
     '.blc-actions{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.blc-actions .btn{flex:0 1 auto}.blc-priv{font-size:13px;color:var(--muted);margin:10px 0 0}';
 
+  function ensureStyle(){if(!document.getElementById('blc-style')){var st=document.createElement('style');st.id='blc-style';st.textContent=STYLE;document.head.appendChild(st)}}
   function mount(main,headHtml){
-    if(!document.getElementById('blc-style')){var st=document.createElement('style');st.id='blc-style';st.textContent=STYLE;document.head.appendChild(st)}
+    ensureStyle();
     main.innerHTML=headHtml+
       '<label class="blc-drop" id="blcDrop" for="blcFile"><b>📄 Bilançoyu seç ya da buraya bırak</b><span>Excel (.xlsx, .xls, .csv) veya PDF · e-Beyanname bilançosu, Tekdüzen ya da TFRS formatı</span></label>'+
       '<input type="file" id="blcFile" accept=".xlsx,.xls,.csv,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>'+
@@ -369,5 +371,5 @@
     });
   }
 
-  window.Bilanco={mount:mount,_core:{segments:segments,wordsToTokens:wordsToTokens,groupPdfItems:groupPdfItems,extract:extract,fill:fill,ratios:ratios,comments:comments,losses:losses,textReport:textReport,pn:pn,detectLocale:detectLocale}};
+  window.Bilanco={mount:mount,ensureStyle:ensureStyle,_core:{segments:segments,wordsToTokens:wordsToTokens,groupPdfItems:groupPdfItems,extract:extract,fill:fill,ratios:ratios,comments:comments,losses:losses,textReport:textReport,pn:pn,detectLocale:detectLocale}};
 })();
