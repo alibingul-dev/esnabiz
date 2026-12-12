@@ -1,0 +1,60 @@
+{
+  "updated": "2026-12-12",
+  "year": 2026,
+  "kdv_oranlari": [1, 10, 20],
+  "tevkifat_siniri_kdv_dahil": 12000,
+  "tevkifat": [
+    {"ad": "Yapım işleri ve birlikte ifa edilen mühendislik-mimarlık, etüt-proje", "oran": 4},
+    {"ad": "Etüt, plan-proje, danışmanlık, denetim ve benzeri hizmetler", "oran": 9},
+    {"ad": "Makine, teçhizat, demirbaş ve taşıt tadil, bakım ve onarımı", "oran": 7},
+    {"ad": "Yemek servis ve organizasyon hizmetleri", "oran": 5},
+    {"ad": "İşgücü temin hizmetleri", "oran": 9},
+    {"ad": "Özel güvenlik hizmetleri", "oran": 9},
+    {"ad": "Yapı denetim hizmetleri", "oran": 9},
+    {"ad": "Fason tekstil, konfeksiyon, çanta ve ayakkabı dikim işleri ve aracılık", "oran": 7},
+    {"ad": "Turistik mağazalara müşteri bulma/götürme", "oran": 9},
+    {"ad": "Spor kulüplerinin yayın, reklam ve isim hakkı gelirleri", "oran": 9},
+    {"ad": "Temizlik, çevre ve bahçe bakım hizmetleri", "oran": 9},
+    {"ad": "Yük taşımacılığı (karayolu)", "oran": 2},
+    {"ad": "Personel/öğrenci servis taşımacılığı", "oran": 5},
+    {"ad": "Her türlü baskı ve basım hizmetleri", "oran": 7},
+    {"ad": "Kamu kurumlarına yapılan diğer hizmetler", "oran": 5},
+    {"ad": "Ticari reklam hizmetleri", "oran": 3},
+    {"ad": "Külçe metal; bakır, çinko, alüminyum ve kurşun ürünleri", "oran": 7},
+    {"ad": "Hurda ve atık teslimi (istisnadan vazgeçenler)", "oran": 7},
+    {"ad": "Hurda ve atıklardan elde edilen hammadde", "oran": 9},
+    {"ad": "Pamuk, tiftik, yün, yapağı, ham post ve deri", "oran": 9},
+    {"ad": "Ağaç ve orman ürünleri", "oran": 5},
+    {"ad": "Demir-çelik ürünleri", "oran": 5},
+    {"ad": "Devlet Malzeme Ofisine diğer teslimler", "oran": 2},
+    {"ad": "Tam tevkifat (yurt dışından hizmet, kira vb.)", "oran": 10, "tam": true}
+  ],
+  "damga": {
+    "azami": 29115961.10,
+    "kagitlar": [
+      {"ad": "Belli parayı içeren sözleşme / taahhütname", "tip": "nispi", "binde": 9.48},
+      {"ad": "Kira sözleşmesi (toplam süre bedeli üzerinden)", "tip": "nispi", "binde": 1.89},
+      {"ad": "Ücret / maaş ödemesi", "tip": "nispi", "binde": 7.59},
+      {"ad": "KDV beyannamesi", "tip": "maktu", "tutar": 791.00},
+      {"ad": "Muhtasar beyanname", "tip": "maktu", "tutar": 791.00},
+      {"ad": "Yıllık gelir vergisi beyannamesi", "tip": "maktu", "tutar": 1189.50},
+      {"ad": "Kurumlar vergisi beyannamesi", "tip": "maktu", "tutar": 1605.80}
+    ]
+  },
+  "gecici": {"kurum": 25, "gelir": 15, "asgari": 10},
+  "kurumlar": {
+    "oranlar": [
+      {"ad": "Genel oran", "oran": 25},
+      {"ad": "Banka, finans, sigorta vb.", "oran": 30},
+      {"ad": "İhracat kazancı (5 puan indirimli)", "oran": 20},
+      {"ad": "Sanayi sicilli üretim kazancı (1 puan indirimli, 2026 dönemi)", "oran": 24}
+    ],
+    "asgari": 10
+  },
+  "sources": {
+    "tevkifat": "https://vergimerkezi.com.tr/kdv-tevkifat-oranlari-tablosu",
+    "damga": "https://www.alomaliye.com/2025/12/31/damga-vergisi-kanunu-genel-tebligi-seri-no-71-2026-yili-1-sayili-tabloda-yer-alan-maktu-vergiler/",
+    "gecici": "https://www.muhasebenews.com/2026-kurum-gecici-vergi-beyannamesi-hazirligi-limited-ve-anonim-sirketlerde-donem-sonu-islemleri-ve-hesaplamalar/",
+    "kurumlar": "https://www.pwc.com.tr/tr/hizmetlerimiz/vergi/vergi-portali/pratik-bilgiler/oranlar/kurumlar-vergisi-orani.html"
+  }
+}

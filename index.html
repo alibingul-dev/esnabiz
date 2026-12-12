@@ -153,6 +153,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 <ul>
 <li><a href="#bilanco" data-view="bilanco"><span><span class="bar" style="background:#E5739B"></span>Bilanço oku</span></a></li>
 <li><a href="#adat" data-view="adat"><span><span class="bar" style="background:#F2C94C"></span>Adat hesapla</span></a></li>
+<li><a href="#beyanname" data-view="beyanname"><span><span class="bar" style="background:#56CCF2"></span>Beyanname hazırla</span></a></li>
 </ul>
 <h3>Esnabız</h3>
 <ul>
@@ -162,13 +163,14 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 <button type="button" id="install" class="addbtn">📲 Uygulamayı indir</button>
 <p id="iosHint" class="ver" hidden></p>
 <button type="button" id="backup" class="addbtn ghost">Ayarları yedekle</button>
-<p class="ver">v1.14 · 12 Aralık 2026</p>
+<p class="ver">v1.15 · 12 Aralık 2026</p>
 <p class="side-foot">Kişisel veri toplanmaz: seçimin ve işaretlerin yalnız bu cihazda saklanır.</p>
 </aside>
 <main id="main" aria-live="polite"></main>
 </div>
 <script src="bilanco.js"></script>
 <script src="adat.js"></script>
+<script src="beyanname.js"></script>
 <script>
 (function(){
   var sp=document.getElementById('splash'),seen=false;
@@ -216,6 +218,7 @@ html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
     document.querySelectorAll('nav a').forEach(function(a){if(a.getAttribute('data-view')===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     side.classList.remove('open');scrim.classList.remove('open');
     if(view==='hakkinda'){main.innerHTML=head('Nasıl çalışır','Esnabız')+'<div class="about"><h2>Her sabah, yalnız senin işini ilgilendiren haber</h2><p>Esnabız; Resmî Gazete\'yi, vergi takvimini, KOSGEB ve diğer destek çağrılarını ve sektör haberlerini tarar. Senin işine ve defter türüne uyan maddeleri öncelik sırasıyla, son tarihi ve yapman gerekenle birlikte gösterir.</p><p>Hiçbir bilgi girmezsin. Seçtiğin defter türü ve iş ile işaretlediğin maddeler yalnız bu cihazda saklanır.</p><p>Bilgiler kaynaklardan derlenir; kesin koşullar ilgili kurumun duyurusundadır.</p></div>';return}
+    if(view==='beyanname'){var hb=head('Beyanname hazırla','KDV1, KDV2, damga vergisi, geçici vergi ve kurumlar vergisi: kutu kutu hesap ve son tarih');if(window.Beyanname)window.Beyanname.mount(main,hb);else main.innerHTML=hb+'<div class="empty">Araç yüklenemedi. Sayfayı yenile.</div>';return}
     if(view==='adat'){var ha=head('Adat hesapla','Ortaklardan alacakların adat faizi: TCMB avans faizi ile gün gün, aylık tablo ve KDV');if(window.Adat)window.Adat.mount(main,ha);else main.innerHTML=ha+'<div class="empty">Araç yüklenemedi. Sayfayı yenile.</div>';return}
     if(view==='bilanco'){var hh=head('Bilanço oku','Excel ya da PDF bilançonu yükle: özet, oranlar ve nerede para kaybettiğin');if(window.Bilanco)window.Bilanco.mount(main,hh);else main.innerHTML=hh+'<div class="empty">Araç yüklenemedi. Sayfayı yenile.</div>';return}
     if(view==='hadler'){if(!REF.h){main.innerHTML=head('Yıllık hadler','Yükleniyor')+'<div class="empty">Veri yükleniyor…</div>';return}
