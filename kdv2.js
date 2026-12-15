@@ -23,6 +23,7 @@
     kdv:['VERGI TUTARI','TOPLAM KDV','VERGILER TOPLAMI','KDV TUTARI'],
     para:['PARA BIRIMI'],tip:['FATURA TIPI'],oden:['ODENECEK TUTAR'],durum:['DURUM','FATURA DURUMU','IPTAL ITIRAZ DURUM'],
     tutar:['TUTAR','ALACAK TUTAR','ALACAK TUTARI','ALACAK'],
+    tevTutar:['TEVKIFATTUTARI','TEVKIFAT TUTARI','KDV TEVKIFAT TUTARI','HESAPLANAN TEVKIFAT','TEVKIF EDILEN KDV'],
     cari:['METIN','CARI ADI','CH TANIMI']
   };
   function findCol(h,list){for(var i=0;i<list.length;i++){var j=h.indexOf(list[i]);if(j>=0)return j}return -1}
@@ -31,7 +32,9 @@
   function readFiles(files){
     return lib().then(function(){
       return Promise.all(Array.prototype.map.call(files,function(f){return f.arrayBuffer().then(function(b){return {name:f.name,wb:window.XLSX.read(new Uint8Array(b),{type:'array'})}})}));
-    }).then(function(books){
+    }).then(toSheets);
+  }
+  function toSheets(books){
       var sheets=[];
       books.forEach(function(B){B.wb.SheetNames.forEach(function(n){
         var ws=B.wb.Sheets[n];if(!ws['!ref'])return;
@@ -45,7 +48,6 @@
         }
       })});
       return sheets;
-    });
   }
   function classify(sheets){
     var mu=null,src=[];
@@ -66,11 +68,14 @@
     src.sort(function(a,b){return b.uniq-a.uniq});
     var idx={};
     src.forEach(function(s){
-      var c={fno:findCol(s.h,H.fno),vkn:findCol(s.h,H.vkn),unvan:findCol(s.h,H.unvan),kdv:findCol(s.h,H.kdv),oden:findCol(s.h,H.oden),durum:findCol(s.h,H.durum),para:findCol(s.h,H.para),tip:findCol(s.h,H.tip)},loc={};
-      s.rows.forEach(function(r){var k=fno(r[c.fno]);if(!k)return;var e=loc[k]||(loc[k]={vkn:'',unvan:'',kdv:0,oden:0,para:'',tip:'',red:false,sheet:s.name});
+      var c={fno:findCol(s.h,H.fno),vkn:findCol(s.h,H.vkn),unvan:findCol(s.h,H.unvan),kdv:findCol(s.h,H.kdv),oden:findCol(s.h,H.oden),durum:findCol(s.h,H.durum),para:findCol(s.h,H.para),tip:findCol(s.h,H.tip),tevT:findCol(s.h,H.tevTutar),tur:-1},loc={};
+      // fatura listesinde tevkifat türü + tutarı varsa fatura × tür bazında mutabakat yapılır
+      if(c.tevT>=0){var bt=0;s.h.forEach(function(x,j){var n=0,t=0;s.rows.slice(0,300).forEach(function(r){var v=r[j];if(typeof v==='string'&&v.trim()){t++;if(isTur(v))n++}});if(t>=3&&n/t>0.6&&n>bt){bt=n;c.tur=j}})}
+      s.rows.forEach(function(r){var k=fno(r[c.fno]);if(!k)return;var e=loc[k]||(loc[k]={vkn:'',unvan:'',kdv:0,oden:0,para:'',tip:'',red:false,tev:null,sheet:s.name});
+        if(c.tur>=0){var tu=r[c.tur];if(tu&&isTur(tu)){tu=String(tu).trim();e.tev=e.tev||{};e.tev[tu]=(e.tev[tu]||0)+Math.abs(num(r[c.tevT]))}}
         if(!e.vkn&&c.vkn>=0)e.vkn=vkn(r[c.vkn]);if(!e.unvan&&c.unvan>=0&&r[c.unvan])e.unvan=String(r[c.unvan]).trim();
         if(c.kdv>=0)e.kdv+=num(r[c.kdv]);if(c.oden>=0)e.oden+=num(r[c.oden]);if(c.durum>=0&&/RED|IPTAL/.test(fold(r[c.durum])))e.red=true;if(!e.para&&c.para>=0&&r[c.para])e.para=String(r[c.para]).trim().toUpperCase();if(!e.tip&&c.tip>=0&&r[c.tip])e.tip=fold(r[c.tip])});
-      Object.keys(loc).forEach(function(k){var e=loc[k],x=idx[k];if(!x){idx[k]=e;if(c.kdv<0)e.kdv=null;if(c.oden<0)e.oden=null;return}if(x.oden==null&&c.oden>=0)x.oden=e.oden;if(e.red)x.red=true;if(!x.vkn)x.vkn=e.vkn;if(!x.unvan)x.unvan=e.unvan;if(x.kdv==null&&c.kdv>=0)x.kdv=e.kdv;if(!x.para)x.para=e.para;if(!x.tip)x.tip=e.tip});
+      Object.keys(loc).forEach(function(k){var e=loc[k],x=idx[k];if(!x){idx[k]=e;if(c.kdv<0)e.kdv=null;if(c.oden<0)e.oden=null;return}if(x.oden==null&&c.oden>=0)x.oden=e.oden;if(e.red)x.red=true;if(!x.vkn)x.vkn=e.vkn;if(!x.unvan)x.unvan=e.unvan;if(x.kdv==null&&c.kdv>=0)x.kdv=e.kdv;if(!x.para)x.para=e.para;if(!x.tip)x.tip=e.tip;if(!x.tev&&e.tev)x.tev=e.tev});
     });
     return idx;
   }
@@ -81,6 +86,35 @@
   function kodInfo(k){for(var i=0;i<K.kodlar.length;i++)if(K.kodlar[i].kod===k)return K.kodlar[i];return null}
 
   /* ---------- hesap ---------- */
+  /* ---------- mutabakat: e-fatura doğru kaynak, fatura no × tevkifat türü ---------- */
+  var DURUM=['Muavinde yok','E-faturada yok','Tutar farkı','Tür farkı','Tutarlı'];
+  var ONERI={'Muavinde yok':'Faturayı 360 hesabına dönem içinde işle ya da düzeltme fişi kes.',
+    'E-faturada yok':'GİB portalından sorgula; e-arşiv/matbu ise fatura listesine ekle, fatura yoksa muavin kaydını ters çevir.',
+    'Tutar farkı':'Muavindeki tevkifatı e-faturadaki tutara göre düzelt (faturadaki matrah ve oranı kontrol et).',
+    'Tür farkı':'Tutar doğru, tevkifat türü farklı: muavindeki türü (ve bildirim kodunu) e-faturadaki türe göre düzelt.'};
+  function mutabakat(lines){
+    var tol=5,M={},has=false,zeroT=0,noF=0;
+    function row(f,t,u){var k=f+'|'+t;return M[k]||(M[k]={fno:f,tur:t,unvan:u||'',ef:0,mu:0})}
+    Object.keys(ST.idx).forEach(function(k){var e=ST.idx[k];if(!e.tev||e.red)return;has=true;
+      Object.keys(e.tev).forEach(function(t){row(k,t,e.unvan).ef+=e.tev[t];if(!e.tev[t])zeroT++})});
+    if(!has)return null;
+    lines.forEach(function(L){if(!L.fno){noF++;return}var x=row(L.fno,L.tur,L.unvan);x.mu+=L.tevkif;if(!x.unvan)x.unvan=L.unvan});
+    var rows=Object.keys(M).map(function(k){return M[k]}),byF={};
+    rows.forEach(function(x){x.fark=x.ef-x.mu;x.d=Math.abs(x.fark)<=tol?'Tutarlı':!x.mu?'Muavinde yok':!x.ef?'E-faturada yok':'Tutar farkı';(byF[x.fno]=byF[x.fno]||[]).push(x)});
+    // aynı faturada bir tarafta A türü, öbür tarafta B türü ve tutarlar eşitse sorun tür seçimidir
+    Object.keys(byF).forEach(function(f){var g=byF[f],a=g.filter(function(x){return x.d==='Muavinde yok'}),b=g.filter(function(x){return x.d==='E-faturada yok'});
+      if(a.length&&b.length){var sa=a.reduce(function(s,x){return s+x.ef},0),sb=b.reduce(function(s,x){return s+x.mu},0);if(Math.abs(sa-sb)<=tol)a.concat(b).forEach(function(x){x.d='Tür farkı'})}});
+    var oz={};DURUM.forEach(function(d){oz[d]={d:d,n:0,tl:0}});
+    rows.forEach(function(x){x.oneri=ONERI[x.d]||'';oz[x.d].n++;oz[x.d].tl+=x.fark});
+    var bad=rows.filter(function(x){return x.d!=='Tutarlı'}).sort(function(a,b){return Math.abs(b.fark)-Math.abs(a.fark)});
+    var dz=[];
+    if(noF)dz.push(noF+' muavin tevkifat satırında fatura no boş: eşleştirilemez. Fatura no sütununu doldur.');
+    if(zeroT)dz.push(zeroT+' fatura listesi satırında tevkifat türü dolu ama tevkifat tutarı 0: oran ya da tutar eksik ("KDV tamamı" satırlarında oran 1 olmalı).');
+    if(oz['E-faturada yok'].n)dz.push('Muavindeki '+oz['E-faturada yok'].n+' fatura × tür fatura listesinde yok: listeyi GİB portalından dönemin tamamı için yeniden çek; e-arşiv ve matbu tevkifatlı faturaları da ekle.');
+    if(oz['Muavinde yok'].n)dz.push('Listedeki '+oz['Muavinde yok'].n+' fatura × tür muavinde yok: dönem sonundan sonra oluşturulan (geç düşen) faturaları listede ayrıca işaretle.');
+    if(oz['Tür farkı'].n)dz.push(oz['Tür farkı'].n+' satırda tutar tutuyor ama tevkifat türü farklı: muavinde ve listede aynı tür metnini kullan.');
+    return {rows:rows,bad:bad,oz:oz,dz:dz,tol:tol,total:rows.reduce(function(s,x){return s+x.fark},0)};
+  }
   function compute(){
     var mu=ST.mu,c={fno:-1,tutar:findCol(mu.h,H.tutar),cari:findCol(mu.h,H.cari),tur:mu.turCol};
     // fatura no sütunu: fatura listesiyle en çok eşleşen aday
@@ -125,7 +159,7 @@
     var vbList=Object.keys(vb).map(function(k){return vb[k]}).sort(function(a,b){return a.kod<b.kod?-1:1});
     // tür bazında kontrol
     var kt={};lines.forEach(function(L){var t=kt[L.tur]||(kt[L.tur]={tur:L.tur,kod:L.kod,tevkif:0,matrah:0,n:0,m:0});t.tevkif+=L.tevkif;t.matrah+=L.matrah;t.n++;if(L.inv)t.m++});
-    return {lines:lines,bdp:bdpList,vb:vbList,kt:Object.keys(kt).map(function(k){return kt[k]}),warn:warn,info:info,kdvIssues:kdvIssues,missing:missing,unmatched:unmatched,total:lines.reduce(function(s,L){return s+L.tevkif},0),cols:c};
+    return {mt:mutabakat(lines),lines:lines,bdp:bdpList,vb:vbList,kt:Object.keys(kt).map(function(k){return kt[k]}),warn:warn,info:info,kdvIssues:kdvIssues,missing:missing,unmatched:unmatched,total:lines.reduce(function(s,L){return s+L.tevkif},0),cols:c};
   }
   function idType(v){return v&&v.length===11?'TC':v&&v.length===10?'VKN':''}
   function splitName(n,isTC){n=String(n||'').trim();var w=n.split(/\s+/);if(isTC&&w.length>1)return [w[w.length-1],w.slice(0,-1).join(' ')];if(n.length<=40)return [n,''];var cut=n.lastIndexOf(' ',Math.ceil(n.length/2));if(cut<1)cut=40;return [n.slice(0,cut).trim(),n.slice(cut).trim()]}
@@ -148,6 +182,14 @@
     if(R.kdvIssues.length||R.missing.length)h+='<h2 class="sh">Kontrol</h2><div class="tbl"><table><thead><tr><th>Fatura no</th><th>Karşı taraf</th><th>Durum</th><th>Faturadaki tutar</th><th>Muavinden çıkan tutar</th></tr></thead><tbody>'+
       R.missing.slice(0,100).map(function(m){return '<tr><td>'+esc(m.fno)+'</td><td>'+esc(m.unvan)+'</td><td>Tevkifatlı fatura muavinde yok</td><td>'+tl(m.kdv)+'</td><td>—</td></tr>'}).join('')+
       R.kdvIssues.slice(0,100).map(function(x){return '<tr><td>'+esc(x.fno)+'</td><td>'+esc(x.unvan)+'</td><td>'+esc(x.t)+'</td><td>'+tl(x.fat)+'</td><td>'+tl(x.imp)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    if(R.mt){var mt=R.mt;
+      h+='<h2 class="sh">Mutabakat ve düzenleme önerisi</h2><p class="src">E-fatura / e-arşiv listesi doğru kaynak kabul edildi; fatura no × tevkifat türü bazında iki yönlü eşleştirme (tolerans '+tl(mt.tol)+').</p>';
+      h+='<div class="tiles">'+DURUM.map(function(d){var o=mt.oz[d];return '<div class="tile"><span>'+esc(d)+'</span><b>'+o.n+' adet</b><span>'+tl(o.tl)+'</span></div>'}).join('')+'<div class="tile"><span>Net fark (e-fatura − muavin)</span><b>'+tl(mt.total)+'</b></div></div>';
+      if(mt.dz.length)h+='<div class="blc-warn">'+mt.dz.map(function(w){return '<p>🛠 '+esc(w)+'</p>'}).join('')+'</div>';
+      h+='<div class="blc-actions"><button type="button" class="btn primary" id="k2T">⬇ Karşı taraf düzeltme şablonu (.xlsx)</button></div>';
+      if(mt.bad.length)h+='<div class="tbl"><table><thead><tr><th>Fatura no</th><th>Karşı taraf</th><th>Tevkifat türü</th><th>E-fatura</th><th>Muavin</th><th>Fark</th><th>Bulgu</th><th>Önerilen düzeltme</th></tr></thead><tbody>'+
+        mt.bad.slice(0,200).map(function(x){return '<tr><td>'+esc(x.fno)+'</td><td>'+esc(x.unvan||'—')+'</td><td>'+esc(x.tur)+'</td><td>'+tl(x.ef)+'</td><td>'+tl(x.mu)+'</td><td>'+tl(x.fark)+'</td><td>'+esc(x.d)+'</td><td>'+esc(x.oneri)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    }
     h+='<p class="src">Matrah = tevkif edilen KDV ÷ (KDV oranı × tevkifat oranı); oranlar tevkifat türü metninden okunur. Kodlar senin KDV2 çalışma dosyandaki kod tablosundan. Otomatik hesaptır; beyannameye girmeden önce kontrol et. Dosyalar cihazdan çıkmadı, kaydedilmedi.</p>';
     out.innerHTML=h;
   }
@@ -166,6 +208,36 @@
     var sl=[['Muavin satırı','Fatura no','Tevkifat türü','Kod','VKN / TCKN','Unvan','KDV oranı (%)','Tevkifat oranı','Matrah (TL)','Tevkif edilen KDV (TL)']].concat(R.lines.map(function(L){return [L.sat,L.fno,L.tur,L.kod,L.vkn,L.unvan,L.kdv,L.tev+'/10',r2(L.matrah),r2(L.tevkif)]}));
     X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(sl),'Satırlar');
     X.writeFile(wb,'Esnabiz-KDV2-bildirimi-'+new Date().toISOString().slice(0,10)+'.xlsx');
+  }
+
+  /* ---------- karşı taraf düzeltme şablonu ---------- */
+  var STANDART=[['Dosya','Sütun','Kural'],
+    ['E-fatura / e-arşiv listesi','Fatura no','Her satırda dolu; muavindeki fatura no ile birebir aynı yazım.'],
+    ['E-fatura / e-arşiv listesi','Tevkifat türü','Muavindeki tür metniyle aynı; fatura birden çok türse her tür ayrı satır.'],
+    ['E-fatura / e-arşiv listesi','Tevkifat oranı','Her satırda dolu; "KDV tamamı" için 1 (10/10).'],
+    ['E-fatura / e-arşiv listesi','Tevkifat tutarı','Tüm satırlarda aynı formül (matrah × KDV oranı × tevkifat oranı). Elle değer gerekiyorsa formülün üstüne yazma; ayrı "Elle düzeltme" sütunu aç ve nedenini yaz.'],
+    ['E-fatura / e-arşiv listesi','Oluşturma tarihi','Dönem sonundan sonra oluşturulan (geç düşen) faturaları işaretle.'],
+    ['E-fatura / e-arşiv listesi','Kapsam','Dönemin tüm gelen e-fatura, e-arşiv ve matbu tevkifatlı faturaları.'],
+    ['360 muavin','Fatura no','Her tevkifat satırında dolu.'],
+    ['360 muavin','Tevkifat türü','Fatura listesindeki tür metniyle aynı.'],
+    ['Kontrol sayfası','Matrah karşılaştırması','Matrahı matrahla karşılaştır; tevkifattan geri hesaplanan matrah kontrol sayılmaz.'],
+    ['Kontrol sayfası','Mizan','Mizan 360 bakiyesini gir ve farka bağla.']];
+  function downloadTalep(){
+    var mt=ST.R.mt,X=window.XLSX,wb=X.utils.book_new(),gun=new Date().toISOString().slice(0,10);
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([['Nasıl doldurulur'],[],
+      ['1. "Düzeltme Talebi" sayfasında yalnız J, K ve L sütunlarını doldur.'],
+      ['2. Düzeltme fişi kestiysen fiş numarasını yaz; düzeltme gerekmiyorsa nedenini Açıklama\'ya yaz.'],
+      ['3. Gelecek dönem dosyalarını "Dosya Standardı" sayfasına göre hazırla.'],
+      ['4. Dosyayı geri gönder; düzeltilmiş muavin ve fatura listesiyle kontrol tekrar çalıştırılır.'],[],
+      ['Esas alınan kaynak: e-fatura / e-arşiv listesi. Tolerans: '+tl(mt.tol)+'. Üretim: Esnabız, '+gun+'. Dosyalar cihazdan çıkmadı, kaydedilmedi.']]),'Nasıl Doldurulur');
+    var t=[['Dönem:',''],['Hazırlayan:',''],[],['No','Fatura no','Karşı taraf','Tevkifat türü','E-fatura tevkifat (TL)','Muavin tevkifat (TL)','Fark: e-fatura − muavin (TL)','Bulgu','Önerilen düzeltme','Düzeltildi mi? (Evet/Hayır)','Düzeltme fiş no','Açıklama']];
+    mt.bad.forEach(function(x,i){t.push([i+1,x.fno,x.unvan,x.tur,r2(x.ef),r2(x.mu),r2(x.fark),x.d,x.oneri,'','',''])});
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(t),'Düzeltme Talebi');
+    var o=[['Bulgu','Adet','Fark toplamı (TL)']];DURUM.forEach(function(d){o.push([d,mt.oz[d].n,r2(mt.oz[d].tl)])});o.push(['Net fark (e-fatura − muavin)','',r2(mt.total)]);
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(o),'Özet');
+    var s=STANDART.slice();if(mt.dz.length){s.push([],['Bu dönemin dosyalarında görülen düzen sorunları']);mt.dz.forEach(function(w){s.push([w])})}
+    X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(s),'Dosya Standardı');
+    X.writeFile(wb,'Esnabiz-KDV2-duzeltme-talebi-'+gun+'.xlsx');
   }
 
   /* ---------- ekran ---------- */
@@ -191,7 +263,7 @@
     ['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.remove('on')})});
     drop.addEventListener('drop',function(e){handle(e.dataTransfer.files)});
     out.addEventListener('change',function(e){var s=e.target.closest('.k2-map');if(!s||!ST)return;ST.map[s.getAttribute('data-t')].kod=s.value;render(out)});
-    out.addEventListener('click',function(e){if(ST&&ST.R&&e.target.closest('#k2X'))download()});
+    out.addEventListener('click',function(e){if(ST&&ST.R&&e.target.closest('#k2X'))download();if(ST&&ST.R&&ST.R.mt&&e.target.closest('#k2T'))downloadTalep()});
   }
-  window.KDV2={mount:mount,_core:{parseTur:parseTur,guessKod:guessKod}};
+  window.KDV2={mount:mount,_core:{parseTur:parseTur,guessKod:guessKod},_test:function(books,kodlar){K=kodlar;var c=classify(toSheets(books));ST={mu:c.mu,src:c.src,idx:buildIndex(c.src),map:{}};c.mu.rows.forEach(function(r){var t=r[c.mu.turCol];if(t&&isTur(t)){t=String(t).trim();if(!ST.map[t])ST.map[t]={kod:guessKod(t)}}});return compute()}};
 })();
