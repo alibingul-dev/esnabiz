@@ -6,6 +6,10 @@
   'use strict';
   var XLSX_URL='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
   var K=null,ST=null;
+  var JSZIP_URL='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+  function loadJs(url,g){return new Promise(function(ok,no){if(window[g])return ok();var s=document.createElement('script');s.src=url;s.onload=ok;s.onerror=function(){no(new Error('Kütüphane yüklenemedi. İnternet bağlantını kontrol et.'))};document.head.appendChild(s)})}
+  // GİB "EK KDV KESİNTİSİ YAPILANLARA AİT BİLDİRİM 2" şablonu mu? (Veri + Metadata sayfası)
+  function isTpl(wb){return wb.SheetNames.indexOf('Veri')>=0&&wb.SheetNames.indexOf('Metadata')>=0&&/KESINTISI/.test(fold(((wb.Sheets.Metadata||{}).B2||{}).v||''))}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function fold(s){return String(s==null?'':s).toLocaleUpperCase('tr-TR').replace(/[İI]/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[ÂÀÁ]/g,'A').replace(/[^A-Z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
   function tl(v){return (v||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL'}
@@ -31,12 +35,12 @@
   /* ---------- dosya → sayfalar ---------- */
   function readFiles(files){
     return lib().then(function(){
-      return Promise.all(Array.prototype.map.call(files,function(f){return f.arrayBuffer().then(function(b){return {name:f.name,wb:window.XLSX.read(new Uint8Array(b),{type:'array'})}})}));
-    }).then(toSheets);
+      return Promise.all(Array.prototype.map.call(files,function(f){return f.arrayBuffer().then(function(b){return {name:f.name,buf:b,wb:window.XLSX.read(new Uint8Array(b),{type:'array'})}})}));
+    });
   }
   function toSheets(books){
       var sheets=[];
-      books.forEach(function(B){B.wb.SheetNames.forEach(function(n){
+      books.forEach(function(B){if(isTpl(B.wb))return;B.wb.SheetNames.forEach(function(n){
         var ws=B.wb.Sheets[n];if(!ws['!ref'])return;
         // boş satırlarla şişmiş aralığı gerçek son satıra indir
         var last=0;Object.keys(ws).forEach(function(a){if(a[0]!=='!'){var m=a.match(/\d+$/);if(m&&+m[0]>last)last=+m[0]}});
@@ -68,7 +72,7 @@
   function detect(s,f){
     var best={col:-1,score:0,how:'bulunamadı'},test=f==='tutar'||f==='tevTutar'?TEST.num:TEST[f],free=f==='fno'||f==='vkn';
     s.h.forEach(function(x,j){var hb=H[f].indexOf(x)>=0,vals=colVals(s,j);if(!vals.length)return;var r=ratio(vals,test);
-      var sc=hb?0.6+r:(free?r:0);if(!free&&(!hb||r<0.5))sc=0;
+      var hi=H[f].indexOf(x),sc=hb?0.6+r+(H[f].length-hi)*0.001:(free?r:0);if(!free&&(!hb||r<0.5))sc=0;
       if(sc>best.score)best={col:j,score:sc,how:hb&&r>=0.5?'başlık + içerik':hb?'başlık':'içerik'}});
     return best.score>=0.6?best:{col:-1,score:0,how:'bulunamadı'};
   }
@@ -147,7 +151,7 @@
     if(oz['Muavinde yok'].n)dz.push('Listedeki '+oz['Muavinde yok'].n+' fatura × tür muavinde yok: dönem sonundan sonra oluşturulan (geç düşen) faturaları listede ayrıca işaretle.');
     if(oz['Tür farkı'].n)dz.push(oz['Tür farkı'].n+' satırda tutar tutuyor ama tevkifat türü (KDV2 kodu) farklı: muavindeki türü faturadaki türe göre düzelt.');
     var alt=rows.filter(function(x){return x.alt}).length;if(alt)dz.push(alt+' satırda aynı tür iki dosyada farklı yazılmış (kodla eşleştirildi): tür metnini iki dosyada aynı yaz.');
-    return {rows:rows,bad:bad,oz:oz,dz:dz,tol:tol,total:rows.reduce(function(s,x){return s+x.fark},0)};
+    return {noF:noF,rows:rows,bad:bad,oz:oz,dz:dz,tol:tol,total:rows.reduce(function(s,x){return s+x.fark},0)};
   }
   function compute(){
     var mu=ST.mu,c={fno:-1,tutar:mu.c.tutar,cari:mu.c.cari,tur:mu.c.tur},ov=(ST.ov[mu.i]||{}).cols||{};
@@ -250,6 +254,9 @@
       if(mt.bad.length)h+='<div class="tbl"><table><thead><tr><th>Fatura no</th><th>Karşı taraf</th><th>Tevkifat türü (kod)</th><th>E-fatura</th><th>Muavin</th><th>Fark</th><th>Bulgu</th><th>Önerilen düzeltme</th></tr></thead><tbody>'+
         mt.bad.slice(0,200).map(function(x){return '<tr><td>'+esc(x.fno)+'</td><td>'+esc(x.unvan||'—')+'</td><td>'+esc(x.tur)+(x.kod?' ('+esc(x.kod)+')':'')+(x.alt?'<br><small>listede: '+esc(x.alt)+'</small>':'')+'</td><td>'+tl(x.ef)+'</td><td>'+tl(x.mu)+'</td><td>'+tl(x.fark)+'</td><td>'+esc(x.d)+'</td><td>'+esc(x.oneri)+'</td></tr>'}).join('')+'</tbody></table></div>';
     }
+    var g=gate(R);
+    h+='<h2 class="sh">GİB bildirim dosyası</h2>'+(g?'<div class="blc-warn"><p>⛔ '+esc(g)+'</p></div>':
+      '<div class="blc-warn"><p>✅ Muavin ile e-fatura arasında fark yok. Bildirim dosyası "EK KDV KESİNTİSİ YAPILANLARA AİT BİLDİRİM 2" şablonuyla hazırlanır'+(ST.tpl?' (yüklediğin şablon)':'')+'; yalnız Veri sayfası doldurulur.</p></div><div class="blc-actions"><button type="button" class="btn primary" id="k2B">⬇ GİB bildirim dosyası (.xlsx)</button></div><p class="src" id="k2BMsg"></p>');
     h+='<p class="src">Matrah = tevkif edilen KDV ÷ (KDV oranı × tevkifat oranı); oranlar tevkifat türü metninden okunur. Kodlar senin KDV2 çalışma dosyandaki kod tablosundan. Otomatik hesaptır; beyannameye girmeden önce kontrol et. Dosyalar cihazdan çıkmadı, kaydedilmedi.</p>';
     out.innerHTML=h;
   }
@@ -300,19 +307,68 @@
     X.writeFile(wb,'Esnabiz-KDV2-duzeltme-talebi-'+gun+'.xlsx');
   }
 
+  /* ---------- GİB bildirim dosyası: yalnız muavin = e-fatura ise ---------- */
+  var KDV_OK={1:1,10:1,20:1},TEV_OK={2:1,3:1,4:1,5:1,7:1,9:1,10:1};
+  function gate(R){
+    var mt=R.mt;
+    if(!mt)return 'Fatura listesinde tevkifat türü ve tutarı eşleşmediği için muavin–e-fatura farkı kontrol edilemedi. Kolonları yukarıdan eşleştir; bildirim dosyası fark kontrolü olmadan hazırlanmaz.';
+    if(mt.bad.length)return mt.bad.length+' satırda muavin ile e-fatura arasında fark var (net '+tl(mt.total)+'). Bildirim dosyası hazırlanmadı: farkları düzeltip dosyaları yeniden yükle.';
+    if(mt.noF)return mt.noF+' muavin tevkifat satırında fatura no boş. Bildirim dosyası hazırlanmadı.';
+    var noK=R.lines.filter(function(L){return !L.kod}).length;if(noK)return noK+' satırın KDV2 kodu seçilmemiş ("Tevkifat türü → kod" tablosu). Bildirim dosyası hazırlanmadı.';
+    var noId=R.bdp.filter(function(b){return !b.yd&&!idType(b.vkn)}).length;if(noId)return noId+' karşı tarafın VKN/TCKN\'si bulunamadı. Bildirim dosyası hazırlanmadı.';
+    var badR=R.bdp.filter(function(b){return !KDV_OK[b.kdv]||!TEV_OK[b.tev]}).length;if(badR)return badR+' satırda KDV ya da tevkifat oranı şablonun kabul ettiği değerlerde değil. Bildirim dosyası hazırlanmadı.';
+    return '';
+  }
+  function xesc(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function xun(v){return v.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&')}
+  // şablonun yalnız "Veri" sayfasının satırları yazılır; diğer sayfalar, doğrulamalar, stiller ve koruma olduğu gibi kalır
+  function fillTemplate(zip,R){
+    var rd=function(n){var f=zip.file(n);if(!f)throw new Error('Şablon bozuk: '+n+' yok.');return f.async('string')};
+    return Promise.all([rd('xl/workbook.xml'),rd('xl/_rels/workbook.xml.rels'),rd('xl/sharedStrings.xml')]).then(function(a){
+      var sh=(a[0].match(/<sheet [^>]*>/g)||[]).filter(function(t){return /name="Veri"/.test(t)})[0];if(!sh)throw new Error('Şablonda "Veri" sayfası yok.');
+      var id=sh.match(/r:id="([^"]+)"/)[1],rel=(a[1].match(/<Relationship [^>]*>/g)||[]).filter(function(t){return t.indexOf('Id="'+id+'"')>=0})[0];
+      var path='xl/'+rel.match(/Target="([^"]+)"/)[1].replace(/^\/?xl\//,'').replace(/^\//,'');
+      var islem={};(a[2].match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(function(si){var t=xun((si.match(/<t[^>]*>([\s\S]*?)<\/t>/g)||[]).map(function(x){return x.replace(/<[^>]+>/g,'')}).join(''));var m=t.match(/^(\d{3}) - /);if(m&&!islem[m[1]])islem[m[1]]=t});
+      return rd(path).then(function(x){
+        var st={};(x.match(/<col [^>]*>/g)||[]).forEach(function(t){var mn=+t.match(/min="(\d+)"/)[1],mx=+t.match(/max="(\d+)"/)[1],s=(t.match(/style="(\d+)"/)||[])[1];for(var i=mn;i<=mx;i++)if(s)st[i]=s});
+        var miss=R.bdp.filter(function(b){return !islem[b.kod]}).map(function(b){return b.kod});
+        if(miss.length)throw new Error('Şablonda şu işlem türü kodları yok: '+miss.filter(function(v,i,s){return s.indexOf(v)===i}).join(', '));
+        var COL='ABCDEFGHI',rows='';
+        R.bdp.forEach(function(b,i){var r=i+2,t=b.yd?'':idType(b.vkn),ki=kodInfo(b.kod)||{};
+          var v=[islem[b.kod],b.yd?'Yurtdışına Yapılan Ödemeler':(ki.odeme&&!/YURT/.test(fold(ki.odeme))?ki.odeme:'KDV Genel Uygulama Tebliği Gereği Yapılan Ödemeler'),b.unvan||'',t==='TC'?b.vkn:'',t==='VKN'?b.vkn:'',b.yd?'11111111111':'',r2(b.matrah),'%'+b.kdv,b.tev===10?'':b.tev+'/10'];
+          rows+='<row r="'+r+'" spans="1:9">'+v.map(function(val,j){if(val===''||val==null)return '';var ref=COL[j]+r,s=st[j+1]?' s="'+st[j+1]+'"':'';
+            return j===6?'<c r="'+ref+'"'+s+'><v>'+val+'</v></c>':'<c r="'+ref+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+xesc(val)+'</t></is></c>'}).join('')+'</row>'});
+        var a1=x.indexOf('<sheetData'),b1=x.indexOf('</sheetData>');
+        var row1=(x.slice(a1,b1).match(/<row r="1"[\s\S]*?<\/row>/)||[''])[0];
+        x=x.slice(0,a1)+'<sheetData>'+row1+rows+x.slice(b1);
+        x=x.replace(/<dimension ref="[^"]*"\/>/,'<dimension ref="A1:I'+(R.bdp.length+1)+'"/>');
+        zip.file(path,x);return zip;
+      });
+    });
+  }
+  function downloadBildirim(msg){
+    var R=ST.R;if(gate(R))return;msg.textContent='Hazırlanıyor…';
+    loadJs(JSZIP_URL,'JSZip').then(function(){return ST.tpl||fetch('data/ref/kdv2-bildirim-sablon.xlsx',{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Şablon yüklenemedi.');return r.arrayBuffer()})})
+      .then(function(buf){return window.JSZip.loadAsync(buf)}).then(function(z){return fillTemplate(z,R)})
+      .then(function(z){return z.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})
+      .then(function(blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='EK_KDV_KESINTISI_YAPILANLARA_AIT_BILDIRIM_2-'+new Date().toISOString().slice(0,10)+'.xlsx';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);msg.textContent='İndirildi: '+R.bdp.length+' satır, '+tl(R.total)+' tevkifat. Şablonun diğer sayfaları değiştirilmedi.'})
+      .catch(function(e){msg.textContent='⚠️ '+(e&&e.message?e.message:'Dosya hazırlanamadı.')});
+  }
+
   /* ---------- ekran ---------- */
   function mount(main,headHtml){
     if(window.Bilanco&&window.Bilanco.ensureStyle)window.Bilanco.ensureStyle();
     main.innerHTML=headHtml+
-      '<label class="blc-drop" id="k2Drop" for="k2File"><b>🧾 E-fatura, e-arşiv ve 360 muavin dosyalarını seç ya da bırak</b><span>Birden fazla Excel seçebilirsin; hepsi tek dosyada ayrı sayfalar olarak da olur. Muavinde fatura no ve tevkifat türü sütunu olmalı.</span></label>'+
+      '<label class="blc-drop" id="k2Drop" for="k2File"><b>🧾 E-fatura, e-arşiv ve 360 muavin dosyalarını seç ya da bırak</b><span>Birden fazla Excel seçebilirsin; hepsi tek dosyada ayrı sayfalar olarak da olur. GİB bildirim şablonunu da eklersen fark yoksa o şablon doldurulur.</span></label>'+
       '<input type="file" id="k2File" accept=".xlsx,.xls,.xlsm,.csv" multiple hidden>'+
       '<p class="blc-priv">🔒 Dosyalar yalnız bu cihazda okunur; gönderilmez, kaydedilmez.</p><div id="k2Out"></div>';
     var drop=main.querySelector('#k2Drop'),inp=main.querySelector('#k2File'),out=main.querySelector('#k2Out');
     function handle(files){
       if(!files||!files.length)return;out.innerHTML='<div class="empty">Okunuyor… (dosyalar cihazından çıkmıyor)</div>';
-      (K?Promise.resolve(K):fetch('data/ref/kdv2-kodlar.json',{cache:'no-cache'}).then(function(r){return r.json()})).then(function(j){K=j;return readFiles(files)}).then(function(sheets){
+      (K?Promise.resolve(K):fetch('data/ref/kdv2-kodlar.json',{cache:'no-cache'}).then(function(r){return r.json()})).then(function(j){K=j;return readFiles(files)}).then(function(books){
+        var tpl=books.filter(function(B){return isTpl(B.wb)})[0],sheets=toSheets(books);
         if(!sheets.length)throw new Error('Dosyada tablo bulunamadı.');
-        ST={sheets:analyze(sheets),ov:{},map:{}};
+        ST={sheets:analyze(sheets),ov:{},map:{},tpl:tpl?tpl.buf:null};
         run(out);
       }).catch(function(e){out.innerHTML='<div class="empty">'+esc(e&&e.message?e.message:'Dosya okunamadı.')+'</div>'}).then(function(){inp.value=''});
     }
@@ -323,8 +379,9 @@
     out.addEventListener('change',function(e){if(!ST)return;var s=e.target.closest('.k2-map');if(s){ST.map[s.getAttribute('data-t')].kod=s.value;run(out);return}
       var r=e.target.closest('.k2-role');if(r){var i=+r.getAttribute('data-s');(ST.ov[i]=ST.ov[i]||{}).role=r.value;run(out);return}
       var c=e.target.closest('.k2-col');if(c){var j=+c.getAttribute('data-s'),o=ST.ov[j]=ST.ov[j]||{};o.cols=o.cols||{};o.cols[c.getAttribute('data-f')]=+c.value;run(out)}});
-    out.addEventListener('click',function(e){if(ST&&ST.R&&e.target.closest('#k2X'))download();if(ST&&ST.R&&ST.R.mt&&e.target.closest('#k2T'))downloadTalep()});
+    out.addEventListener('click',function(e){if(ST&&ST.R&&e.target.closest('#k2X'))download();if(ST&&ST.R&&ST.R.mt&&e.target.closest('#k2T'))downloadTalep();if(ST&&ST.R&&e.target.closest('#k2B'))downloadBildirim(out.querySelector('#k2BMsg'))});
   }
   window.KDV2={mount:mount,_core:{parseTur:parseTur,guessKod:guessKod},
+    _fill:function(zip){return fillTemplate(zip,ST.R)},_gate:function(){return gate(ST.R)},
     _test:function(books,kodlar,ov){K=kodlar;ST={sheets:analyze(toSheets(books)),ov:ov||{},map:{}};var err=pipe();if(err)return {err:err,panel:panel(),sheets:ST.sheets.map(function(s){return {name:s.name,role:s.r,c:s.c}})};var R=compute();ST.R=R;var o={innerHTML:''};render(o);R.html=o.innerHTML;R.sheets=ST.sheets.map(function(s){return {name:s.name,role:s.r,c:s.c,how:Object.keys(s.d).reduce(function(o,f){o[f]=s.d[f].how;return o},{})}});return R}};
 })();
