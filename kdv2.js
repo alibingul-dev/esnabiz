@@ -28,8 +28,17 @@
     para:['PARA BIRIMI'],tip:['FATURA TIPI'],oden:['ODENECEK TUTAR'],durum:['DURUM','FATURA DURUMU','IPTAL ITIRAZ DURUM'],
     tutar:['TUTAR','ALACAK TUTAR','ALACAK TUTARI','ALACAK'],
     tevTutar:['TEVKIFATTUTARI','TEVKIFAT TUTARI','KDV TEVKIFAT TUTARI','HESAPLANAN TEVKIFAT','TEVKIF EDILEN KDV'],
-    cari:['METIN','CARI ADI','CH TANIMI']
+    cari:['METIN','CARI ADI','CH TANIMI'],
+    ftarih:['FATURA TARIHI','BELGE TARIHI','DUZENLEME TARIHI','TARIH'],
+    mdonem:['MUHASEBE DONEMI','DONEM','PERIOD','AY'],
+    mtarih:['ISLEM TARIHI','FIS TARIHI','KAYIT TARIHI','YEVMIYE TARIHI','MUHASEBE TARIHI','TARIH','BELGE TARIHI']
   };
+  // tarih: Excel seri sayısı, Date, "gg.aa.yyyy" ya da "yyyy-aa-gg" → "yyyy-aa-gg"
+  function toDate(v){if(v==null||v==='')return '';var d=null;
+    if(v instanceof Date)d=v;else if(typeof v==='number'){if(v>20000&&v<80000)d=new Date(Math.round((v-25569)*864e5))}
+    else{var t=String(v).trim(),m=t.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})/);if(m)return m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3]}
+    return d&&!isNaN(d)?d.toISOString().slice(0,10):''}
+  function trD(d){return d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'—'}
   function findCol(h,list){for(var i=0;i<list.length;i++){var j=h.indexOf(list[i]);if(j>=0)return j}return -1}
 
   /* ---------- dosya → sayfalar ---------- */
@@ -66,20 +75,22 @@
   var TEST={
     fno:function(v){return FNO_RE.test(fno(v))},
     vkn:function(v){var t=String(v).replace(/\s/g,'');return /^\d{7,11}$/.test(t)},
-    num:function(v){return typeof v==='number'||/^-?[\d.]+(,\d+)?$/.test(String(v).replace(/\s|TL/gi,''))}
+    num:function(v){return typeof v==='number'||/^-?[\d.]+(,\d+)?$/.test(String(v).replace(/\s|TL/gi,''))},
+    date:function(v){return !!toDate(v)},
+    ay:function(v){var n=+v;return n>=1&&n<=12&&Math.floor(n)===n}
   };
   // fno, vkn: başlık ya da içerik yeter. tutar, tevkifat tutarı: başlık şart (sayısal kolon çok, içerikten tahmin sessiz hata üretir)
   function detect(s,f){
-    var best={col:-1,score:0,how:'bulunamadı'},test=f==='tutar'||f==='tevTutar'?TEST.num:TEST[f],free=f==='fno'||f==='vkn';
+    var best={col:-1,score:0,how:'bulunamadı'},test=f==='tutar'||f==='tevTutar'?TEST.num:(f==='ftarih'||f==='mtarih')?TEST.date:f==='mdonem'?TEST.ay:TEST[f],free=f==='fno'||f==='vkn';
     s.h.forEach(function(x,j){var hb=H[f].indexOf(x)>=0,vals=colVals(s,j);if(!vals.length)return;var r=ratio(vals,test);
       var hi=H[f].indexOf(x),sc=hb?0.6+r+(H[f].length-hi)*0.001:(free?r:0);if(!free&&(!hb||r<0.5))sc=0;
       if(sc>best.score)best={col:j,score:sc,how:hb&&r>=0.5?'başlık + içerik':hb?'başlık':'içerik'}});
     return best.score>=0.6?best:{col:-1,score:0,how:'bulunamadı'};
   }
   function detectTur(s){var col=-1,bst=0;s.h.forEach(function(x,j){var n=0,t=0;s.rows.slice(0,300).forEach(function(r){var v=r[j];if(typeof v==='string'&&v.trim()){t++;if(isTur(v))n++}});if(t>=3&&n/t>0.6&&n>bst){bst=n;col=j}});return {col:col,how:col>=0?'içerik':'bulunamadı'}}
-  var FIELDS={mu:[['fno','Fatura no'],['tur','Tevkifat türü'],['tutar','Tutar (tevkif edilen KDV)']],src:[['fno','Fatura no'],['vkn','VKN / TCKN'],['tur','Tevkifat türü'],['tevTutar','Tevkifat tutarı'],['unvan','Unvan']]};
+  var FIELDS={mu:[['fno','Fatura no'],['tur','Tevkifat türü'],['tutar','Tutar (tevkif edilen KDV)'],['mtarih','İşlem tarihi'],['mdonem','Muhasebe dönemi (ay)']],src:[['fno','Fatura no'],['vkn','VKN / TCKN'],['tur','Tevkifat türü'],['tevTutar','Tevkifat tutarı'],['ftarih','Fatura tarihi'],['unvan','Unvan']]};
   function analyze(sheets){
-    sheets.forEach(function(s,i){s.i=i;var d={fno:detect(s,'fno'),vkn:detect(s,'vkn'),tutar:detect(s,'tutar'),tevTutar:detect(s,'tevTutar'),tur:detectTur(s)};
+    sheets.forEach(function(s,i){s.i=i;var d={fno:detect(s,'fno'),vkn:detect(s,'vkn'),tutar:detect(s,'tutar'),tevTutar:detect(s,'tevTutar'),ftarih:detect(s,'ftarih'),mtarih:detect(s,'mtarih'),mdonem:detect(s,'mdonem'),tur:detectTur(s)};
       var u=findCol(s.h,H.unvan);d.unvan={col:u,how:u>=0?'başlık':'bulunamadı'};s.d=d;
       var hint=/MUAVIN|360/.test(fold(s.name))||s.h.indexOf('FIS NO')>=0||s.h.indexOf('HESAP')>=0;
       var listy=d.vkn.how.indexOf('başlık')===0&&d.tevTutar.col>=0;
@@ -108,9 +119,9 @@
       var c=s.c,loc={},tv=c.tur>=0&&c.tevTutar>=0;
       s.rows.forEach(function(r){var k=fno(r[c.fno]);if(!k)return;var e=loc[k]||(loc[k]={vkn:'',unvan:'',kdv:0,oden:0,para:'',tip:'',red:false,tev:null,sheet:s.name});
         if(tv){var tu=r[c.tur];if(tu&&isTur(tu)){tu=String(tu).trim();e.tev=e.tev||{};e.tev[tu]=(e.tev[tu]||0)+Math.abs(num(r[c.tevTutar]))}}
-        if(!e.vkn&&c.vkn>=0)e.vkn=vkn(r[c.vkn]);if(!e.unvan&&c.unvan>=0&&r[c.unvan])e.unvan=String(r[c.unvan]).trim();
+        if(!e.ftar&&c.ftarih>=0)e.ftar=toDate(r[c.ftarih]);if(!e.vkn&&c.vkn>=0)e.vkn=vkn(r[c.vkn]);if(!e.unvan&&c.unvan>=0&&r[c.unvan])e.unvan=String(r[c.unvan]).trim();
         if(c.kdv>=0)e.kdv+=num(r[c.kdv]);if(c.oden>=0)e.oden+=num(r[c.oden]);if(c.durum>=0&&/RED|IPTAL/.test(fold(r[c.durum])))e.red=true;if(!e.para&&c.para>=0&&r[c.para])e.para=String(r[c.para]).trim().toUpperCase();if(!e.tip&&c.tip>=0&&r[c.tip])e.tip=fold(r[c.tip])});
-      Object.keys(loc).forEach(function(k){var e=loc[k],x=idx[k];if(!x){idx[k]=e;if(c.kdv<0)e.kdv=null;if(c.oden<0)e.oden=null;return}if(x.oden==null&&c.oden>=0)x.oden=e.oden;if(e.red)x.red=true;if(!x.vkn)x.vkn=e.vkn;if(!x.unvan)x.unvan=e.unvan;if(x.kdv==null&&c.kdv>=0)x.kdv=e.kdv;if(!x.para)x.para=e.para;if(!x.tip)x.tip=e.tip;if(!x.tev&&e.tev)x.tev=e.tev});
+      Object.keys(loc).forEach(function(k){var e=loc[k],x=idx[k];if(!x){idx[k]=e;if(c.kdv<0)e.kdv=null;if(c.oden<0)e.oden=null;return}if(x.oden==null&&c.oden>=0)x.oden=e.oden;if(e.red)x.red=true;if(!x.vkn)x.vkn=e.vkn;if(!x.unvan)x.unvan=e.unvan;if(x.kdv==null&&c.kdv>=0)x.kdv=e.kdv;if(!x.para)x.para=e.para;if(!x.tip)x.tip=e.tip;if(!x.tev&&e.tev)x.tev=e.tev;if(!x.ftar&&e.ftar)x.ftar=e.ftar});
     });
     return idx;
   }
@@ -154,6 +165,20 @@
     var alt=rows.filter(function(x){return x.alt}).length;if(alt)dz.push(alt+' satırda aynı tür iki dosyada farklı yazılmış (kodla eşleştirildi): tür metnini iki dosyada aynı yaz.');
     return {noF:noF,rows:rows,bad:bad,oz:oz,dz:dz,tol:tol,total:rows.reduce(function(s,x){return s+x.fark},0)};
   }
+  /* ---------- tarih kontrolü: e-fatura tarihi ↔ muavin işlem tarihi ---------- */
+  function tarihKontrol(lines){
+    var hasF=ST.src.some(function(s){return s.c.ftarih>=0}),hasM=ST.mu.c.mtarih>=0||ST.mu.c.mdonem>=0;
+    if(!hasF||!hasM)return {ok:false,hasF:hasF,hasM:hasM,rows:[],n:0,donem:0,gun:0};
+    var by={};lines.forEach(function(L){if(!L.fno||!L.inv||!L.inv.ftar||(!L.tarih&&!L.ay))return;var x=by[L.fno]||(by[L.fno]={fno:L.fno,unvan:L.unvan,ft:L.inv.ftar,mt:{},ay:{}});if(L.tarih)x.mt[L.tarih]=1;if(L.ay)x.ay[L.ay]=1});
+    var rows=[],n=0;
+    Object.keys(by).forEach(function(k){var x=by[k];n++;Object.keys(x.mt).forEach(function(m){
+      if(m===x.ft)return;var g=Math.round((Date.parse(m)-Date.parse(x.ft))/864e5),dn=m.slice(0,7)!==x.ft.slice(0,7);
+      rows.push({fno:x.fno,unvan:x.unvan,ft:x.ft,mt:m,gun:g,donem:dn,d:dn?'Dönem farkı':'Gün farkı'})});
+      // muhasebe dönemi (ay) fatura ayından farklıysa: beyan dönemi riski
+      Object.keys(x.ay).forEach(function(a){if(+a!==+x.ft.slice(5,7))rows.push({fno:x.fno,unvan:x.unvan,ft:x.ft,mt:'',ay:+a,gun:0,donem:true,d:'Muhasebe dönemi '+a+'. ay'})})});
+    rows.sort(function(a,b){return (b.donem-a.donem)||(Math.abs(b.gun)-Math.abs(a.gun))});
+    return {ok:true,rows:rows,n:n,donem:rows.filter(function(x){return x.donem}).length,gun:rows.filter(function(x){return !x.donem}).length};
+  }
   function compute(){
     var mu=ST.mu,c={fno:-1,tutar:mu.c.tutar,cari:mu.c.cari,tur:mu.c.tur},ov=(ST.ov[mu.i]||{}).cols||{};
     // fatura no sütunu: kullanıcı seçtiyse o; yoksa başlığı ya da içeriği uyan adaylardan fatura listesiyle en çok eşleşen
@@ -168,7 +193,7 @@
       var p=parseTur(tur),ki=kodInfo(map.kod)||{},kdv=p.kdv||ki.kdv||20,to=p.tev||ki.tev||10;
       var f=c.fno>=0?fno(r[c.fno]):'',inv=ST.idx[f]||null;
       var iv=inv?inv.vkn:'',yd=map.kod==='101'||/^(1{10,11}|2{10,11}|0{10,11})$/.test(iv);if(yd)iv='';
-      var L={sat:ri+2,fno:f,tur:tur,kod:map.kod,kdv:kdv,tev:to,tevkif:tev,matrah:tev/(kdv/100*to/10),yd:yd,vkn:iv,unvan:inv&&inv.unvan?inv.unvan:(c.cari>=0&&r[c.cari]?String(r[c.cari]).trim():''),inv:inv};
+      var L={sat:ri+2,tarih:mu.c.mtarih>=0?toDate(r[mu.c.mtarih]):'',ay:mu.c.mdonem>=0?+r[mu.c.mdonem]||0:0,fno:f,tur:tur,kod:map.kod,kdv:kdv,tev:to,tevkif:tev,matrah:tev/(kdv/100*to/10),yd:yd,vkn:iv,unvan:inv&&inv.unvan?inv.unvan:(c.cari>=0&&r[c.cari]?String(r[c.cari]).trim():''),inv:inv};
       if(ki.tev&&p.tev&&ki.tev!==p.tev)warn.push('Satır '+L.sat+': "'+tur+'" metnindeki oran '+p.tev+'/10, seçilen '+map.kod+' kodu '+ki.tev+'/10.');
       lines.push(L);
     });
@@ -199,7 +224,7 @@
     var vbList=Object.keys(vb).map(function(k){return vb[k]}).sort(function(a,b){return a.kod<b.kod?-1:1});
     // tür bazında kontrol
     var kt={};lines.forEach(function(L){var t=kt[L.tur]||(kt[L.tur]={tur:L.tur,kod:L.kod,tevkif:0,matrah:0,n:0,m:0});t.tevkif+=L.tevkif;t.matrah+=L.matrah;t.n++;if(L.inv)t.m++});
-    return {mt:mutabakat(lines),lines:lines,bdp:bdpList,vb:vbList,kt:Object.keys(kt).map(function(k){return kt[k]}),warn:warn,info:info,kdvIssues:kdvIssues,missing:missing,unmatched:unmatched,total:lines.reduce(function(s,L){return s+L.tevkif},0),cols:c};
+    return {mt:mutabakat(lines),tk:tarihKontrol(lines),lines:lines,bdp:bdpList,vb:vbList,kt:Object.keys(kt).map(function(k){return kt[k]}),warn:warn,info:info,kdvIssues:kdvIssues,missing:missing,unmatched:unmatched,total:lines.reduce(function(s,L){return s+L.tevkif},0),cols:c};
   }
   function idType(v){return v&&v.length===11?'TC':v&&v.length===10?'VKN':''}
   function splitName(n,isTC){n=String(n||'').trim();var w=n.split(/\s+/);if(isTC&&w.length>1)return [w[w.length-1],w.slice(0,-1).join(' ')];if(n.length<=40)return [n,''];var cut=n.lastIndexOf(' ',Math.ceil(n.length/2));if(cut<1)cut=40;return [n.slice(0,cut).trim(),n.slice(cut).trim()]}
@@ -255,9 +280,17 @@
       if(mt.bad.length)h+='<div class="tbl"><table><thead><tr><th>Fatura no</th><th>Karşı taraf</th><th>Tevkifat türü (kod)</th><th>E-fatura</th><th>Muavin</th><th>Fark</th><th>Bulgu</th><th>Önerilen düzeltme</th></tr></thead><tbody>'+
         mt.bad.slice(0,200).map(function(x){return '<tr><td>'+esc(x.fno)+'</td><td>'+esc(x.unvan||'—')+'</td><td>'+esc(x.tur)+(x.kod?' ('+esc(x.kod)+')':'')+(x.alt?'<br><small>listede: '+esc(x.alt)+'</small>':'')+'</td><td>'+tl(x.ef)+'</td><td>'+tl(x.mu)+'</td><td>'+tl(x.fark)+'</td><td>'+esc(x.d)+'</td><td>'+esc(x.oneri)+'</td></tr>'}).join('')+'</tbody></table></div>';
     }
+    var tk=R.tk;
+    h+='<h2 class="sh">Tarih kontrolü</h2>';
+    if(!tk.ok)h+='<p class="src">'+(!tk.hasF?'Fatura listesinde fatura tarihi':'Muavinde işlem tarihi')+' kolonu bulunamadı. Yukarıdaki panelden eşleştirirsen e-fatura tarihi ile muavin işlem tarihi karşılaştırılır.</p>';
+    else{
+      h+='<p class="src">E-fatura tarihi ile muavindeki işlem tarihi fatura bazında karşılaştırıldı. Dönem farkı (ay farklı) beyannamede eksik ya da fazla beyan riskidir.</p><div class="tiles"><div class="tile"><span>Karşılaştırılan fatura</span><b>'+tk.n+' adet</b></div><div class="tile"><span>Dönem farkı (ay farklı)</span><b>'+tk.donem+' adet</b></div><div class="tile"><span>Gün farkı (aynı ay)</span><b>'+tk.gun+' adet</b></div></div>';
+      if(tk.rows.length)h+='<div class="tbl"><table><thead><tr><th>Fatura no</th><th>Karşı taraf</th><th>Fatura tarihi</th><th>Muavin işlem tarihi / dönemi</th><th>Fark</th><th>Durum</th></tr></thead><tbody>'+tk.rows.slice(0,200).map(function(x){return '<tr><td>'+esc(x.fno)+'</td><td>'+esc(x.unvan||'—')+'</td><td>'+trD(x.ft)+'</td><td>'+(x.mt?trD(x.mt):'dönem: '+x.ay+'. ay')+'</td><td>'+(x.mt?(x.gun>0?'+':'')+x.gun+' gün':'—')+'</td><td>'+(x.donem?'⚠️ ':'')+esc(x.d)+'</td></tr>'}).join('')+'</tbody></table></div>';
+      else h+='<p class="src">✅ Tüm faturalarda tarih aynı.</p>';
+    }
     var g=gate(R);
     h+='<h2 class="sh">GİB bildirim dosyası</h2>'+(g?'<div class="blc-warn"><p>⛔ '+esc(g)+'</p></div>':
-      '<div class="blc-warn"><p>✅ Muavin ile e-fatura arasında fark yok. Bildirim dosyası "EK KDV KESİNTİSİ YAPILANLARA AİT BİLDİRİM 2" şablonuyla hazırlanır'+(ST.tpl?' (yüklediğin şablon)':'')+'; yalnız Veri sayfası doldurulur.</p></div><div class="blc-actions"><button type="button" class="btn primary" id="k2B">⬇ GİB bildirim dosyası (.xlsx)</button></div><p class="src" id="k2BMsg"></p>');
+      (R.tk.donem?'<div class="blc-warn"><p>⚠️ '+R.tk.donem+' faturada fatura tarihi ile muavin işlem tarihi farklı dönemde. Bildirim hazırlanabilir ama dönem doğruluğunu "Tarih kontrolü" tablosundan teyit et.</p></div>':'')+'<div class="blc-warn"><p>✅ Muavin ile e-fatura arasında fark yok. Bildirim dosyası "EK KDV KESİNTİSİ YAPILANLARA AİT BİLDİRİM 2" şablonuyla hazırlanır'+(ST.tpl?' (yüklediğin şablon)':'')+'; yalnız Veri sayfası doldurulur.</p></div><div class="blc-actions"><button type="button" class="btn primary" id="k2B">⬇ GİB bildirim dosyası (.xlsx)</button></div><p class="src" id="k2BMsg"></p>');
     h+='<p class="src">Matrah = tevkif edilen KDV ÷ (KDV oranı × tevkifat oranı); oranlar tevkifat türü metninden okunur. Kodlar senin KDV2 çalışma dosyandaki kod tablosundan. Otomatik hesaptır; beyannameye girmeden önce kontrol et. Dosyalar cihazdan çıkmadı, kaydedilmedi.</p>';
     out.innerHTML=h;
   }
@@ -286,7 +319,9 @@
     ['E-fatura / e-arşiv listesi','Tevkifat tutarı','Tüm satırlarda aynı formül (matrah × KDV oranı × tevkifat oranı). Elle değer gerekiyorsa formülün üstüne yazma; ayrı "Elle düzeltme" sütunu aç ve nedenini yaz.'],
     ['E-fatura / e-arşiv listesi','Oluşturma tarihi','Dönem sonundan sonra oluşturulan (geç düşen) faturaları işaretle.'],
     ['E-fatura / e-arşiv listesi','Kapsam','Dönemin tüm gelen e-fatura, e-arşiv ve matbu tevkifatlı faturaları.'],
+    ['E-fatura / e-arşiv listesi','Fatura tarihi','Her satırda dolu (gg.aa.yyyy); oluşturma tarihiyle karıştırma.'],
     ['360 muavin','Fatura no','Her tevkifat satırında dolu.'],
+    ['360 muavin','İşlem tarihi','Kayıt, faturanın tarihiyle aynı döneme işlensin; farklı dönem gerekiyorsa açıklama yaz.'],
     ['360 muavin','Tevkifat türü','Fatura listesindeki tür metniyle aynı.'],
     ['Kontrol sayfası','Matrah karşılaştırması','Matrahı matrahla karşılaştır; tevkifattan geri hesaplanan matrah kontrol sayılmaz.'],
     ['Kontrol sayfası','Mizan','Mizan 360 bakiyesini gir ve farka bağla.']];
@@ -301,6 +336,7 @@
     var t=[['Dönem:',''],['Hazırlayan:',''],[],['No','Fatura no','Karşı taraf','Tevkifat türü','E-fatura tevkifat (TL)','Muavin tevkifat (TL)','Fark: e-fatura − muavin (TL)','Bulgu','Önerilen düzeltme','Düzeltildi mi? (Evet/Hayır)','Düzeltme fiş no','Açıklama']];
     mt.bad.forEach(function(x,i){t.push([i+1,x.fno,x.unvan,x.tur+(x.kod?' ('+x.kod+')':''),r2(x.ef),r2(x.mu),r2(x.fark),x.d,x.oneri,'','',''])});
     X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(t),'Düzeltme Talebi');
+    var tk=ST.R.tk;if(tk&&tk.rows.length){var tt=[['Fatura no','Karşı taraf','Fatura tarihi','Muavin işlem tarihi','Fark (gün)','Durum','Düzeltildi mi? (Evet/Hayır)','Açıklama']];tk.rows.forEach(function(x){tt.push([x.fno,x.unvan,trD(x.ft),x.mt?trD(x.mt):'dönem '+x.ay+'. ay',x.mt?x.gun:'',x.d,'',''])});X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(tt),'Tarih Farkları')}
     var o=[['Bulgu','Adet','Fark toplamı (TL)']];DURUM.forEach(function(d){o.push([d,mt.oz[d].n,r2(mt.oz[d].tl)])});o.push(['Net fark (e-fatura − muavin)','',r2(mt.total)]);
     X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(o),'Özet');
     var s=STANDART.slice();if(mt.dz.length){s.push([],['Bu dönemin dosyalarında görülen düzen sorunları']);mt.dz.forEach(function(w){s.push([w])})}
