@@ -117,7 +117,8 @@
 
   /* ---------- tür → kod ---------- */
   function parseTur(t){var f=fold(t),k=f.match(/(?:^| )(\d{1,2}) (\d{1,2}) 10\b/),kd=String(t).match(/%\s*(\d{1,2})/),tv=String(t).match(/(\d{1,2})\s*\/\s*10/);return {kdv:kd?+kd[1]:null,tev:/TAMAMI/.test(f)?10:(tv?+tv[1]:null)}}
-  function guessKod(t){var f=fold(t).replace(/ /g,' ');for(var i=0;i<K.kodlar.length;i++){var c=K.kodlar[i];if(c.kw.some(function(w){return f.indexOf(w)>=0}))return c.kod}return ''}
+  // en uzun eşleşen anahtar kelime kazanır (ör. "Serbest meslek … KDV tamamı" → 102, "tamamı" → 101 değil)
+  function guessKod(t){var f=fold(t).replace(/ /g,' '),best='',bl=0;for(var i=0;i<K.kodlar.length;i++){var c=K.kodlar[i];c.kw.forEach(function(w){if(f.indexOf(w)>=0&&w.length>bl){bl=w.length;best=c.kod}})}return best}
   function kodInfo(k){for(var i=0;i<K.kodlar.length;i++)if(K.kodlar[i].kod===k)return K.kodlar[i];return null}
 
   /* ---------- hesap ---------- */

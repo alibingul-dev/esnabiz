@@ -1,21 +1,335 @@
 {
-  "updated": "2026-12-12",
-  "not": "KDV2 tevkifat bildirimi işlem kodları. Kaynak: kullanıcının KDV2 çalışma dosyasındaki BDP KODLAR tablosu. Listede olmayan tür için kod elle girilir.",
-  "kodlar": [
-    {"kod": "101", "ad": "Yurt dışından alınan hizmetler (KDV tamamı, sorumlu sıfatıyla)", "kdv": 20, "tev": 10, "kw": ["YURTDISI", "YURT DISI", "TAMAMI"], "odeme": "Yurtdışına Yapılan Ödemeler"},
-    {"kod": "201", "ad": "Yapım işleri ve birlikte ifa edilen mühendislik-mimarlık, etüt-proje", "kdv": 20, "tev": 4, "kw": ["YAPIM"]},
-    {"kod": "202", "ad": "Etüt, plan-proje ve danışmanlık hizmetleri", "kdv": 20, "tev": 9, "kw": ["ETUT", "DANISMANLIK"]},
-    {"kod": "203", "ad": "Makine, teçhizat, demirbaş ve taşıtlara ait tadil, bakım ve onarım", "kdv": 20, "tev": 7, "kw": ["MAKINE", "ONARIM", "TADIL"]},
-    {"kod": "205", "ad": "Organizasyon hizmetleri", "kdv": 20, "tev": 5, "kw": ["ORGANIZASYON"]},
-    {"kod": "206", "ad": "İşgücü temin hizmetleri", "kdv": 20, "tev": 9, "kw": ["ISGUCU", "IS GUCU"]},
-    {"kod": "207", "ad": "Özel güvenlik hizmeti", "kdv": 20, "tev": 9, "kw": ["GUVENLIK"]},
-    {"kod": "212", "ad": "Temizlik hizmeti", "kdv": 20, "tev": 9, "kw": ["TEMIZLIK"]},
-    {"kod": "213", "ad": "Çevre ve bahçe bakım hizmetleri", "kdv": 20, "tev": 9, "kw": ["CEVRE", "BAHCE"]},
-    {"kod": "214", "ad": "Servis taşımacılığı hizmeti", "kdv": 20, "tev": 5, "kw": ["SERVIS TASIMA"]},
-    {"kod": "216", "ad": "5018 sayılı Kanun cetvellerindeki idarelere yapılan diğer hizmetler", "kdv": 10, "tev": 5, "kw": ["5018"]},
-    {"kod": "219", "ad": "Bakır, çinko ve alüminyum ürünlerinin teslimi", "kdv": 20, "tev": 7, "kw": ["BAKIR", "CINKO", "ALUMINYUM"]},
-    {"kod": "224", "ad": "Yük taşımacılığı hizmeti", "kdv": 20, "tev": 2, "kw": ["YUK TASIMA"]},
-    {"kod": "225", "ad": "Ticari reklam hizmetleri", "kdv": 20, "tev": 3, "kw": ["REKLAM"]},
-    {"kod": "227", "ad": "Demir-çelik ürünlerinin teslimi", "kdv": 20, "tev": 5, "kw": ["DEMIRCELIK", "DEMIR CELIK"]}
-  ]
+ "updated": "2026-12-16",
+ "not": "KDV2 tevkifat bildirimi işlem kodları. Kaynak: kullanıcının KDV2 çalışma dosyasındaki BDP KODLAR tablosu + GİB 'EK KDV KESİNTİSİ YAPILANLARA AİT BİLDİRİM 2' şablonundaki işlem türleri (16 Ara 2026). Listede olmayan tür için kod elle seçilir.",
+ "kodlar": [
+  {
+   "kod": "101",
+   "ad": "Yurt dışından alınan hizmetler (KDV tamamı, sorumlu sıfatıyla)",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "YURTDISI",
+    "YURT DISI",
+    "TAMAMI"
+   ],
+   "odeme": "Yurtdışına Yapılan Ödemeler"
+  },
+  {
+   "kod": "102",
+   "ad": "Serbest meslek faaliyeti çerçevesinde yapılan teslim ve hizmetler",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "SERBEST MESLEK"
+   ]
+  },
+  {
+   "kod": "103",
+   "ad": "Kiralama işlemleri",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "KIRALAMA"
+   ]
+  },
+  {
+   "kod": "104",
+   "ad": "Reklam verme işlemleri",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "REKLAM VERME"
+   ]
+  },
+  {
+   "kod": "105",
+   "ad": "5300 sayılı Kanun kapsamındaki ürün senetleri teslimleri",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "URUN SENEDI",
+    "URUN SENETLERI",
+    "5300"
+   ]
+  },
+  {
+   "kod": "106",
+   "ad": "İthal edilen malın bedelinde sonradan ortaya çıkan ödemeler",
+   "kdv": 20,
+   "tev": 10,
+   "kw": [
+    "MALIN BEDELINDE"
+   ]
+  },
+  {
+   "kod": "201",
+   "ad": "Yapım işleri ve birlikte ifa edilen mühendislik-mimarlık, etüt-proje",
+   "kdv": 20,
+   "tev": 4,
+   "kw": [
+    "YAPIM"
+   ]
+  },
+  {
+   "kod": "202",
+   "ad": "Etüt, plan-proje ve danışmanlık hizmetleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "ETUT",
+    "DANISMANLIK"
+   ]
+  },
+  {
+   "kod": "203",
+   "ad": "Makine, teçhizat, demirbaş ve taşıtlara ait tadil, bakım ve onarım",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "MAKINE",
+    "ONARIM",
+    "TADIL"
+   ]
+  },
+  {
+   "kod": "204",
+   "ad": "Yemek servis hizmeti",
+   "kdv": 20,
+   "tev": 5,
+   "kw": [
+    "YEMEK"
+   ]
+  },
+  {
+   "kod": "205",
+   "ad": "Organizasyon hizmetleri",
+   "kdv": 20,
+   "tev": 5,
+   "kw": [
+    "ORGANIZASYON"
+   ]
+  },
+  {
+   "kod": "206",
+   "ad": "İşgücü temin hizmetleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "ISGUCU",
+    "IS GUCU"
+   ]
+  },
+  {
+   "kod": "207",
+   "ad": "Özel güvenlik hizmeti",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "GUVENLIK"
+   ]
+  },
+  {
+   "kod": "208",
+   "ad": "Yapı denetim hizmetleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "YAPI DENETIM"
+   ]
+  },
+  {
+   "kod": "209",
+   "ad": "Fason tekstil, konfeksiyon, çanta ve ayakkabı dikim işleri",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "FASON",
+    "KONFEKSIYON",
+    "AYAKKABI"
+   ]
+  },
+  {
+   "kod": "210",
+   "ad": "Turistik mağazalara müşteri bulma/götürme hizmetleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "TURISTIK",
+    "MUSTERI BULMA"
+   ]
+  },
+  {
+   "kod": "211",
+   "ad": "Spor kulüplerinin yayın, reklam ve isim hakkı gelirleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "SPOR KULUB",
+    "ISIM HAKKI"
+   ]
+  },
+  {
+   "kod": "212",
+   "ad": "Temizlik hizmeti",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "TEMIZLIK"
+   ]
+  },
+  {
+   "kod": "213",
+   "ad": "Çevre ve bahçe bakım hizmetleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "CEVRE",
+    "BAHCE"
+   ]
+  },
+  {
+   "kod": "214",
+   "ad": "Servis taşımacılığı hizmeti",
+   "kdv": 20,
+   "tev": 5,
+   "kw": [
+    "SERVIS TASIMA"
+   ]
+  },
+  {
+   "kod": "215",
+   "ad": "Her türlü baskı ve basım hizmetleri",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "BASKI",
+    "BASIM"
+   ]
+  },
+  {
+   "kod": "216",
+   "ad": "5018 sayılı Kanun cetvellerindeki idarelere yapılan diğer hizmetler",
+   "kdv": 10,
+   "tev": 5,
+   "kw": [
+    "5018"
+   ]
+  },
+  {
+   "kod": "217",
+   "ad": "Hurda metalden elde edilen külçe teslimi",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "HURDA METALDEN ELDE EDILEN KULCE"
+   ]
+  },
+  {
+   "kod": "218",
+   "ad": "Hurda metal dışındaki bakır, çinko, demir-çelik, alüminyum ve kurşun külçe teslimi",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "DISINDAKI"
+   ]
+  },
+  {
+   "kod": "219",
+   "ad": "Bakır, çinko ve alüminyum ürünlerinin teslimi",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "BAKIR",
+    "CINKO",
+    "ALUMINYUM"
+   ]
+  },
+  {
+   "kod": "220",
+   "ad": "İstisnadan vazgeçenlerin hurda ve atık teslimi",
+   "kdv": 20,
+   "tev": 7,
+   "kw": [
+    "ISTISNADAN VAZGEC"
+   ]
+  },
+  {
+   "kod": "221",
+   "ad": "Hurda ve atıklardan elde edilen hammadde teslimi",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "HAMMADDE",
+    "ATIKLARDAN ELDE"
+   ]
+  },
+  {
+   "kod": "222",
+   "ad": "Pamuk, tiftik, yün, yapağı, ham post ve deri teslimleri",
+   "kdv": 20,
+   "tev": 9,
+   "kw": [
+    "PAMUK",
+    "TIFTIK",
+    "YAPAGI",
+    "HAM POST"
+   ]
+  },
+  {
+   "kod": "223",
+   "ad": "Ağaç ve orman ürünleri teslimi",
+   "kdv": 20,
+   "tev": 5,
+   "kw": [
+    "AGAC",
+    "ORMAN URUN"
+   ]
+  },
+  {
+   "kod": "224",
+   "ad": "Yük taşımacılığı hizmeti",
+   "kdv": 20,
+   "tev": 2,
+   "kw": [
+    "YUK TASIMA"
+   ]
+  },
+  {
+   "kod": "225",
+   "ad": "Ticari reklam hizmetleri",
+   "kdv": 20,
+   "tev": 3,
+   "kw": [
+    "REKLAM"
+   ]
+  },
+  {
+   "kod": "226",
+   "ad": "Diğer teslimler",
+   "kdv": 20,
+   "tev": 2,
+   "kw": [
+    "DIGER TESLIM"
+   ]
+  },
+  {
+   "kod": "227",
+   "ad": "Demir-çelik ürünlerinin teslimi",
+   "kdv": 20,
+   "tev": 5,
+   "kw": [
+    "DEMIRCELIK",
+    "DEMIR CELIK"
+   ]
+  },
+  {
+   "kod": "250",
+   "ad": "Diğerleri",
+   "kdv": 20,
+   "tev": 2,
+   "kw": [
+    "DIGERLERI"
+   ]
+  }
+ ]
 }
